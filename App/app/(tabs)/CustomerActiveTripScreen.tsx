@@ -39,6 +39,7 @@ import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import FloatingChatModal from '@/components/FloatingChatModal';
 import ProfilePhotoPreview from '@/components/ProfilePhotoPreview';
 import CustomAlert, { AlertType } from '@/components/CustomAlert';
+import DestinationChangeManager from '@/components/DestinationChangeManager';
 import SearchingDriverLoader from '@/components/SearchingDriverLoader';
 import { formatBookingFareRange } from '@/constants/fare';
 import {
@@ -2041,6 +2042,8 @@ const CustomerActiveTripScreen = () => {
         otherName={booking.driver_name || 'Conductor'}
         otherPhoto={driverPhotoUri}
       />
+
+      <DestinationChangeManager booking={booking} user={user} />
 
       <CustomAlert
         visible={ratingAlert.visible}

@@ -1,5 +1,6 @@
 import { Share, Linking } from "react-native";
 import * as Location from "expo-location";
+import { telefonosContactosAceptados } from '@/common/services/tripSafetyService';
 
 const SUPPORT_EMAIL = "soporte@tmasplus.online";
 
@@ -109,12 +110,12 @@ export async function shareTrip(
     if (role === "driver") {
       await Share.share({ message });
     } else {
-      const contacts = user?.backupContacts || [];
+      const contacts = await telefonosContactosAceptados();
       if (contacts.length === 0) {
         await Share.share({ message });
       } else {
-        contacts.forEach((c: any) => {
-          const url = `https://api.whatsapp.com/send?phone=${c.mobile}&text=${encodeURIComponent(
+        contacts.forEach((phone) => {
+          const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(
             message,
           )}`;
           Linking.openURL(url);

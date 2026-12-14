@@ -21,6 +21,13 @@ export interface NotificationData {
     | 'booking-taken'      // driver: otro conductor tomó el booking — silenciar loop
     | 'recomendacion-pagador'  // driver: liquidación de un viaje que pidió para su cliente
     | 'recomendacion-receptor' // driver: liquidación de un viaje recomendado que hizo
+    // Contacto de confianza y cambio de destino (tripSafetyService)
+    | 'trusted_contact_request'
+    | 'destination_change_request'
+    | 'destination_change_response'
+    | 'destination_changed_contact'
+    | 'service_ended'
+    | 'service_ended_contact'
     | 'unknown';
   bookingId?: string;
   role?: 'driver' | 'customer';
@@ -100,6 +107,25 @@ export const handleNotificationResponse = async (
         console.log('[NotificationHandlers] booking-taken recibido, sin acción de navegación');
         break;
 
+      case 'trusted_contact_request':
+        navigateToRootScreen(navigation, 'SecurityContact');
+        break;
+
+      case 'destination_change_request':
+      case 'service_ended':
+        // El modal de aceptar/rechazar (o el resumen final) sale en el viaje activo.
+        if (data.bookingId) {
+          navigateToRootScreen(navigation, 'CustomerActiveTrip', { bookingId: data.bookingId });
+        }
+        break;
+
+      case 'destination_change_response':
+        // El conductor ya está en la pantalla del viaje; el realtime muestra la respuesta.
+      case 'destination_changed_contact':
+      case 'service_ended_contact':
+        // Informativas: el contacto no participa en el viaje, el texto del push basta.
+        break;
+
       default:
         console.log('[NotificationHandlers] Tipo de notificación no manejado:', data.type);
         break;
@@ -107,6 +133,21 @@ export const handleNotificationResponse = async (
   } catch (error) {
     console.error('[NotificationHandlers] Error manejando respuesta de notificación:', error);
   }
+};
+
+/** Navega a una pantalla del stack raíz (no anidada en las pestañas). */
+const navigateToRootScreen = (
+  navigation: NavigationProp<any>,
+  screen: string,
+  params?: Record<string, unknown>,
+): void => {
+  setTimeout(() => {
+    try {
+      navigation.navigate(screen, params);
+    } catch (error) {
+      console.warn(`[NotificationHandlers] Error navegando a ${screen}:`, error);
+    }
+  }, 500);
 };
 
 /**

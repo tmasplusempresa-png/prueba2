@@ -11,14 +11,16 @@ import {
   FlatList,
   StatusBar,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSelector } from "react-redux";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/config/SupabaseConfig';
+import {
+  buscarClientePorTelefono,
+  listarContactosConfianza,
+  solicitarContactoConfianza,
+} from '@/common/services/tripSafetyService';
 import CustomAlert, { AlertButton } from '@/components/CustomAlert';
 
-const BACKUP_CONTACTS_KEY = "tmasplus_backup_contacts";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = NativeStackScreenProps<any>;
@@ -119,26 +121,13 @@ const UserLookupScreen = ({ navigation }: Props) => {
     setIsLoading(true);
     try {
       const mobile = phoneNumber.trim();
-      const url = `${SUPABASE_URL}/rest/v1/users?mobile=eq.${encodeURIComponent(mobile)}&select=id,first_name,mobile`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-      });
+      setUserData(null);
+      const found = await buscarClientePorTelefono(mobile);
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-
-      if (!rows || rows.length === 0) {
-        showAlert('warning', 'Usuario no encontrado', 'El número de teléfono ingresado no corresponde a ningún usuario.');
+      if (!found) {
+        showAlert('warning', 'Número no registrado', 'Ese número no existe en la base de datos de clientes de T+Plus.');
       } else {
-        const row = rows[0];
-        setUserData({
-          id: row.id,
-          mobile: row.mobile,
-          firstName: row.first_name,
-        });
+        setUserData({ id: found.id, mobile, firstName: found.nombre });
       }
     } catch (error) {
       showAlert('error', 'Error', 'Ocurrió un problema al consultar el usuario. Inténtalo nuevamente.');
@@ -151,14 +140,14 @@ const UserLookupScreen = ({ navigation }: Props) => {
   const fetchBackupContacts = async () => {
     if (!user?.uid) return;
     try {
-      const raw = await AsyncStorage.getItem(`${BACKUP_CONTACTS_KEY}_${user.uid}`);
-      if (raw) {
-        const contacts: Record<string, any> = JSON.parse(raw);
-        const arr = Object.keys(contacts).map((key) => ({ ...contacts[key], id: key }));
-        setBackupContacts(arr);
-      } else {
-        setBackupContacts([]);
-      }
+      const { enviados } = await listarContactosConfianza();
+      setBackupContacts(
+        enviados.map((c, i) => ({
+          id: String(i + 1),
+          name: `${c.nombre}${c.estado === 'PENDIENTE' ? ' (pendiente de aceptar)' : ''}`,
+          mobile: c.telefono,
+        })),
+      );
     } catch (e) {
       console.error("Error al cargar contactos de respaldo:", e);
       setBackupContacts([]);
@@ -183,23 +172,20 @@ const UserLookupScreen = ({ navigation }: Props) => {
       return;
     }
 
-    const { id, mobile, firstName } = userData;
-
     try {
-      const storageKey = `${BACKUP_CONTACTS_KEY}_${user.uid}`;
-      const raw = await AsyncStorage.getItem(storageKey);
-      let existing: Record<string, any> = raw ? JSON.parse(raw) : {};
-      const nextNum = Object.keys(existing).length + 1;
-
-      existing[nextNum] = { uid: id, mobile, name: firstName };
-
-      await AsyncStorage.setItem(storageKey, JSON.stringify(existing));
+      const r = await solicitarContactoConfianza(userData.id);
       await fetchBackupContacts();
-
-      showAlert('success', 'Éxito', `Contacto de respaldo #${nextNum} guardado correctamente.`);
-    } catch (error) {
-      console.error("Error al guardar el contacto de respaldo:", error);
-      showAlert('error', 'Error', 'Ocurrió un problema al guardar el contacto de respaldo.');
+      setUserData(null);
+      showAlert(
+        'success',
+        r.estado === 'ACEPTADO' ? 'Ya es tu contacto' : 'Solicitud enviada',
+        r.estado === 'ACEPTADO'
+          ? 'Esta persona ya es tu contacto de confianza.'
+          : 'Le enviamos una notificación. Será tu contacto de confianza cuando la acepte.',
+      );
+    } catch (error: any) {
+      console.error("Error al solicitar el contacto de confianza:", error);
+      showAlert('error', 'Error', error?.message || 'Ocurrió un problema al enviar la solicitud.');
     }
   };
 
@@ -297,7 +283,7 @@ const UserLookupScreen = ({ navigation }: Props) => {
           >
             <Ionicons name="shield-checkmark-outline" size={18} color="#03141A" />
             <Text style={styles.backupButtonText}>
-              Marcar como Contacto de Respaldo
+              Enviar solicitud de contacto de confianza
             </Text>
           </TouchableOpacity>
         </View>

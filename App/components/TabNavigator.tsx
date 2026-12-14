@@ -1,4 +1,4 @@
-﻿import React, { useMemo } from "react";
+﻿import React, { useEffect, useMemo } from "react";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
@@ -19,6 +19,8 @@ import { Platform, StyleSheet, View, ActivityIndicator } from "react-native";
 import CustomerBottomNav from "@/components/CustomerBottomNav";
 import DriverBottomNav from "@/components/DriverBottomNav";
 import ActiveTripFloatingBanner from "@/components/ActiveTripFloatingBanner";
+import Constants from "expo-constants";
+import { handleNotificationResponse } from "@/common/services/NotificationHandlers";
 
 const CustomerTabs = createMaterialTopTabNavigator();
 const DriverTabs = createMaterialTopTabNavigator();
@@ -49,6 +51,30 @@ const CustomerTabNavigator: React.FC = () => {
   // TabNavigator se monta como screen "HomeScreen" del stack raíz →
   // este navigation puede abrir ReservationTrip / CustomerActiveTrip.
   const stackNavigation = useNavigation<any>();
+
+  // Toques en push de contacto de confianza / cambio de destino.
+  useEffect(() => {
+    if (Constants.appOwnership === "expo") return;
+    let subscription: { remove: () => void } | null = null;
+    let cancelled = false;
+    import("expo-notifications").then((Notifications) => {
+      if (cancelled) return;
+      subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+        const type = response.notification.request.content.data?.type;
+        if (
+          type === "trusted_contact_request" ||
+          type === "destination_change_request" ||
+          type === "service_ended"
+        ) {
+          handleNotificationResponse(response, stackNavigation);
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      subscription?.remove();
+    };
+  }, [stackNavigation]);
 
   return (
     <View style={styles.customerRoot}>

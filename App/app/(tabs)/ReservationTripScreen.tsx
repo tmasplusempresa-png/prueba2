@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useImperativeHandle } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useImperativeHandle, useMemo } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
   ActivityIndicator, Image, Linking, Platform, Dimensions, Modal, TextInput, Easing,
@@ -28,6 +28,8 @@ import { useOtpTimer } from '@/hooks/useOtpTimer';
 // import { useAgoraCall } from '@/hooks/useAgoraCall'; // COMENTADO PARA EXPO GO
 import { shareTrip } from '@/common/utils/tripShare';
 import { addActualsToBooking } from '@/common/other/sharedFunctions';
+import DestinationChangeManager from '@/components/DestinationChangeManager';
+import { notificarCierreServicio } from '@/common/services/tripSafetyService';
 import { formatBookingFareRange } from '@/constants/fare';
 import { submitTripRating } from '@/common/utils/userRating';
 import { preferredConductorId } from '@/common/utils/driverIds';
@@ -418,7 +420,22 @@ const ReservationTripScreen = () => {
   const user = useSelector((s: RootState) => s.auth.user) as any;
   const profile = useSelector((s: RootState) => s.auth.profile) as any;
 
-  const reservation = (route.params as any)?.reservation;
+  const routeReservation = (route.params as any)?.reservation;
+  // Destino vigente: cambia si el cliente acepta terminar en otra ubicación.
+  const [liveDrop, setLiveDrop] = useState<{
+    id: string; drop_lat: number; drop_lng: number; drop_address: string;
+  } | null>(null);
+  const reservation = useMemo(() => {
+    if (!routeReservation || !liveDrop || liveDrop.id !== routeReservation.id) return routeReservation;
+    const { drop_lat, drop_lng, drop_address } = liveDrop;
+    return {
+      ...routeReservation,
+      drop_lat,
+      drop_lng,
+      drop_address,
+      drop: { lat: drop_lat, lng: drop_lng, add: drop_address },
+    };
+  }, [routeReservation, liveDrop]);
   
   // Debug logging
   console.log('🗺️ [ReservationTripScreen] Route params:', {
@@ -880,10 +897,24 @@ const ReservationTripScreen = () => {
       try {
         const { data, error } = await (supabase as any)
           .from('bookings')
-          .select('status, cancelled_by, reason')
+          .select('status, cancelled_by, reason, drop_lat, drop_lng, drop_address')
           .eq('id', reservation.id)
           .single();
         if (error || !data) return;
+        if (data.drop_address && data.drop_lat != null && data.drop_lng != null) {
+          const next = {
+            id: reservation.id,
+            drop_lat: Number(data.drop_lat),
+            drop_lng: Number(data.drop_lng),
+            drop_address: data.drop_address,
+          };
+          setLiveDrop((prev) =>
+            prev && prev.id === next.id && prev.drop_lat === next.drop_lat &&
+            prev.drop_lng === next.drop_lng && prev.drop_address === next.drop_address
+              ? prev
+              : next,
+          );
+        }
         if (data.status === 'CANCELLED') {
           handleCancellation(data.reason, data.cancelled_by);
         }
@@ -985,7 +1016,7 @@ const ReservationTripScreen = () => {
 
   // Ruta según fase. Hacia la recogida se recalcula solo si el conductor se alejó
   // del último origen; pickup→drop es fija por fase.
-  const routeOriginRef = useRef<{ phase: TripPhase; at: LatLng } | null>(null);
+  const routeOriginRef = useRef<{ phase: TripPhase; at: LatLng; dest?: string } | null>(null);
   useEffect(() => {
     if (!driverLocation) return;
     const last = routeOriginRef.current;
@@ -999,8 +1030,9 @@ const ReservationTripScreen = () => {
       routeOriginRef.current = { phase, at: driverLocation };
       fetchRoute(driverLocation.latitude, driverLocation.longitude, pickupLat, pickupLng);
     } else if (phase === 'TRIP_STARTED' && pickupLat && pickupLng && dropLat && dropLng) {
-      if (last?.phase === phase) return;
-      routeOriginRef.current = { phase, at: driverLocation };
+      const dest = `${dropLat},${dropLng}`;
+      if (last?.phase === phase && last.dest === dest) return;
+      routeOriginRef.current = { phase, at: driverLocation, dest };
       fetchRoute(pickupLat, pickupLng, dropLat, dropLng);
     }
   }, [phase, driverLocation, fetchRoute, pickupLat, pickupLng, dropLat, dropLng]);
@@ -1444,8 +1476,26 @@ const ReservationTripScreen = () => {
   const confirmedEndTrip = async () => {
     setLoading(true);
     try {
+      // Destino leído de la BD: el cliente pudo aceptar terminar en otra ubicación
+      // y este cálculo (y lo que guarda) debe usar el vigente.
+      const { data: destRow, error: destError } = await (supabase as any)
+        .from('bookings')
+        .select('drop_address, drop_lat, drop_lng')
+        .eq('id', reservation.id)
+        .maybeSingle();
+      if (destError) throw destError;
+      const destination =
+        destRow?.drop_address && destRow.drop_lat != null && destRow.drop_lng != null
+          ? {
+              drop_address: destRow.drop_address,
+              drop_lat: destRow.drop_lat,
+              drop_lng: destRow.drop_lng,
+              drop: { lat: destRow.drop_lat, lng: destRow.drop_lng, add: destRow.drop_address },
+            }
+          : {};
       const bookingForActuals = {
         ...reservation,
+        ...destination,
         id: reservation.id,
         startTime: tripStartTimestamp.current || Date.now(),
         carType: reservation.car_type,
@@ -1458,6 +1508,8 @@ const ReservationTripScreen = () => {
         String(reservation.booking_type || '').toLowerCase() === 'reservation';
       const updated = await addActualsToBooking(bookingForActuals, { isScheduled });
       completedBookingRef.current = updated;
+      // Aviso al cliente y a sus contactos de confianza (sin bloquear el cierre).
+      notificarCierreServicio(reservation.id, updated?.dropAddress || bookingForActuals.drop_address);
       setFinalPrice(Number(updated?.price ?? updated?.trip_cost ?? 0));
       setFinalDistanceKm(Number(updated?.distance ?? 0));
       setFinalTripSeconds(Number(updated?.total_trip_time ?? 0));
@@ -2183,6 +2235,10 @@ const ReservationTripScreen = () => {
               )}
             </TouchableOpacity>
           </>
+        )}
+
+        {phase === 'TRIP_STARTED' && (
+          <DestinationChangeManager booking={{ id: reservation.id, status: 'STARTED' }} user={user} />
         )}
 
         {phase === 'TRIP_STARTED' && (

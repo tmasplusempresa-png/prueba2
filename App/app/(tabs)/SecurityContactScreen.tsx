@@ -1,5 +1,5 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Easing,
@@ -10,12 +10,20 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  Alert,
 } from "react-native";
-import { useSelector } from "react-redux";
+import { useFocusEffect } from "@react-navigation/native";
+import {
+  listarContactosConfianza,
+  responderContactoConfianza,
+  eliminarContactoConfianza,
+  ConfianzaRecibido,
+} from "@/common/services/tripSafetyService";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type BackupContact = {
   id: string;
+  numero: number;
   name?: string;
   mobile?: string;
 };
@@ -27,13 +35,62 @@ const SecurityContactScreen = ({ navigation }: any) => {
     navigation.navigate("UserLookup");
   };
 
-  const user = useSelector((state: any) => state.auth.user);
-  const backupContacts = user.backupContacts
-    ? Object.keys(user.backupContacts).map((key) => ({
-        ...user.backupContacts[key],
-        id: key,
-      }))
-    : [];
+  const [backupContacts, setBackupContacts] = useState<BackupContact[]>([]);
+  const [incoming, setIncoming] = useState<ConfianzaRecibido[]>([]);
+
+  const loadContacts = useCallback(async () => {
+    try {
+      const { enviados, recibidos } = await listarContactosConfianza();
+      setBackupContacts(
+        enviados.map((c, i) => ({
+          id: c.id,
+          numero: i + 1,
+          name: `${c.nombre}${c.estado === "PENDIENTE" ? " (pendiente de aceptar)" : ""}`,
+          mobile: c.telefono,
+        })),
+      );
+      setIncoming(recibidos);
+    } catch (e) {
+      console.warn("Error al cargar contactos de confianza:", e);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadContacts();
+    }, [loadContacts]),
+  );
+
+  const answerRequest = async (item: ConfianzaRecibido, acepta: boolean) => {
+    try {
+      await responderContactoConfianza(item.id, acepta);
+      await loadContacts();
+    } catch (e: any) {
+      Alert.alert("Error", e?.message || "No se pudo responder la solicitud.");
+    }
+  };
+
+  const removeContact = (item: BackupContact) => {
+    Alert.alert(
+      "Eliminar contacto",
+      `¿Quieres eliminar a ${item.name || "este contacto"} de tus contactos de confianza?`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await eliminarContactoConfianza(item.id);
+              await loadContacts();
+            } catch (e: any) {
+              Alert.alert("Error", e?.message || "No se pudo eliminar el contacto.");
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const glow1 = useRef(new Animated.Value(0)).current;
   const glow2 = useRef(new Animated.Value(0)).current;
@@ -104,8 +161,16 @@ const SecurityContactScreen = ({ navigation }: any) => {
       <View style={styles.cardHeaderRow}>
         <View style={styles.cardBadge}>
           <Ionicons name="shield-checkmark-outline" size={14} color="#00E5FF" />
-          <Text style={styles.cardBadgeText}>Contacto #{item.id}</Text>
+          <Text style={styles.cardBadgeText}>Contacto #{item.numero}</Text>
         </View>
+        <TouchableOpacity
+          onPress={() => removeContact(item)}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Eliminar contacto"
+        >
+          <Ionicons name="trash-outline" size={18} color="#FF6B6B" />
+        </TouchableOpacity>
       </View>
 
       <View style={styles.infoRow}>
@@ -167,6 +232,22 @@ const SecurityContactScreen = ({ navigation }: any) => {
           <Ionicons name="arrow-forward" size={17} color="#03141A" />
         </TouchableOpacity>
       </View>
+
+      {incoming.map((req) => (
+        <View key={req.id} style={styles.card}>
+          <Text style={styles.cardText}>
+            {req.nombre || "Un cliente"} quiere agregarte como contacto de confianza.
+          </Text>
+          <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
+            <TouchableOpacity style={[styles.button, { flex: 1 }]} onPress={() => answerRequest(req, true)}>
+              <Text style={styles.buttonText}>Aceptar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.button, { flex: 1, opacity: 0.7 }]} onPress={() => answerRequest(req, false)}>
+              <Text style={styles.buttonText}>Rechazar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ))}
 
       <FlatList
         data={backupContacts}

@@ -33,6 +33,8 @@ import {
 } from "@expo/vector-icons";
 import { Icon } from "react-native-elements";
 import SliderButton from "@/components/SliderButton";
+import DestinationChangeManager from "@/components/DestinationChangeManager";
+import { notificarCierreServicio } from "@/common/services/tripSafetyService";
 import {
   BottomSheetModal,
   BottomSheetModalProvider,
@@ -353,21 +355,22 @@ const BookingCabScreen = () => {
       }, (payload) => {
         if (payload.new) {
           // Map Supabase fields back to the booking format
-          const updated = {
-            ...currentBooking,
+          setCurrentBooking((prev: any) => ({
+            ...prev,
             ...payload.new,
             pickup: {
-              lat: payload.new.pickup_lat ?? payload.new.origen_lat ?? currentBooking.pickup?.lat,
-              lng: payload.new.pickup_lng ?? payload.new.origen_lng ?? currentBooking.pickup?.lng,
-              add: payload.new.pickup_address ?? payload.new.origen_direccion ?? currentBooking.pickup?.add,
+              lat: payload.new.pickup_lat ?? payload.new.origen_lat ?? prev.pickup?.lat,
+              lng: payload.new.pickup_lng ?? payload.new.origen_lng ?? prev.pickup?.lng,
+              add: payload.new.pickup_address ?? payload.new.origen_direccion ?? prev.pickup?.add,
             },
             drop: {
-              lat: payload.new.drop_lat ?? payload.new.destino_lat ?? currentBooking.drop?.lat,
-              lng: payload.new.drop_lng ?? payload.new.destino_lng ?? currentBooking.drop?.lng,
-              add: payload.new.drop_address ?? payload.new.destino_direccion ?? currentBooking.drop?.add,
+              lat: payload.new.drop_lat ?? payload.new.destino_lat ?? prev.drop?.lat,
+              lng: payload.new.drop_lng ?? payload.new.destino_lng ?? prev.drop?.lng,
+              add: payload.new.drop_address ?? payload.new.destino_direccion ?? prev.drop?.add,
             },
-          };
-          setCurrentBooking(updated);
+            dropAddress:
+              payload.new.drop_address ?? payload.new.destino_direccion ?? prev.dropAddress,
+          }));
         }
       })
       .subscribe();
@@ -1357,8 +1360,23 @@ const BookingCabScreen = () => {
         console.error('Error al guardar calificación del cliente:', e);
       }
 
+      // Si el cliente aceptó un cambio de destino y el realtime no llegó (app en
+      // segundo plano), endBooking reescribiría la dirección original.
+      const { data: destRow } = await (supabase as any)
+        .from('bookings')
+        .select('drop_address, drop_lat, drop_lng')
+        .eq('id', currentBooking.id)
+        .maybeSingle();
+      const dest = destRow as any;
+
       const bookingWithRating = {
         ...currentBooking,
+        ...(dest?.drop_address && dest.drop_lat != null && dest.drop_lng != null
+          ? {
+              dropAddress: dest.drop_address,
+              drop: { lat: dest.drop_lat, lng: dest.drop_lng, add: dest.drop_address },
+            }
+          : {}),
         customer_rating: customerRating,
         customer_review: customerReview,
       };
@@ -1369,6 +1387,8 @@ const BookingCabScreen = () => {
 
       if (result && result.status === "REACHED") {
         let booking = { ...result };
+        // Aviso al cliente y a sus contactos de confianza (sin bloquear el cierre).
+        notificarCierreServicio(booking.id, booking.dropAddress);
         // Enviar notificaci�n
 
         fetch(
@@ -2560,6 +2580,7 @@ const ActionButtons = ({
     <View style={styles.actionsContainer}>
       {user?.usertype === "customer" ? (
         <>
+          <DestinationChangeManager booking={currentBooking} user={user} />
           <TouchableOpacity style={styles.messageButton} onPress={openWhatsApp}>
             <Text style={styles.messageButtonText}>MENSAJES</Text>
           </TouchableOpacity>
@@ -2674,6 +2695,7 @@ const ActionButtons = ({
                     </View>
                   ) : (
                     <View style={{ marginBottom: 10 }}>
+                      <DestinationChangeManager booking={currentBooking} user={user} />
                       <SliderButton onSlideCompleted={handleEndTrip} />
                     </View>
                   )}

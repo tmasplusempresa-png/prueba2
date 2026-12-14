@@ -15,6 +15,7 @@ import { useSelector } from "react-redux";
 import CustomAlert, { AlertButton } from '@/components/CustomAlert';
 import { StatusBar } from "expo-status-bar";
 import { useHeaderTopPadding } from "@/hooks/useHeaderTopPadding";
+import { telefonosContactosAceptados } from "@/common/services/tripSafetyService";
 
 const SUPPORT_EMAIL = "soporte@tmasplus.online";
 
@@ -135,8 +136,8 @@ const SecurityScreen = ({ route }) => {
         const dynamicLink = `https://treasapp.page.link/app?screen=ReceiveLocation`;
         const shareMessage = `Ubicacion de ${booking.driver_name}: ${dynamicLink}. Con este ID podras ver mi ubicacion en viaje compartido: ${booking.id}`;
 
-        (user?.backupContacts || []).forEach((contact: any) => {
-          const whatsappUrl = `https://api.whatsapp.com/send?phone=${contact.mobile}&text=${encodeURIComponent(shareMessage)}`;
+        (await telefonosContactosAceptados()).forEach((phone) => {
+          const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(shareMessage)}`;
           Linking.openURL(whatsappUrl);
         });
       } else {
@@ -166,12 +167,12 @@ const SecurityScreen = ({ route }) => {
         await Share.share({ message });
       } else {
         // El pasajero usa la lista de contactos de respaldo para enviar por WhatsApp
-        const contacts = user?.backupContacts || [];
+        const contacts = await telefonosContactosAceptados();
         if (contacts.length === 0) {
           await Share.share({ message });
         } else {
-          contacts.forEach((contact: any) => {
-            const whatsappUrl = `https://api.whatsapp.com/send?phone=${contact.mobile}&text=${encodeURIComponent(message)}`;
+          contacts.forEach((phone) => {
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
             Linking.openURL(whatsappUrl);
           });
         }
