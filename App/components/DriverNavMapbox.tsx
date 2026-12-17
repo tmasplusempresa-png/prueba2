@@ -1,8 +1,11 @@
 /**
  * Mapa Mapbox 3D para navegación del conductor (recogida + en curso).
  * Conserva la flecha/puck corporativa, la polilínea cyan/verde y las puntas de ruta.
+ * Sin flechas de giro ni chevrons sobre la ruta (solo trazo + puck + puntas).
+ * Con sdkNavigationActive usa @rnmapbox/navigation (ruta/puck/cámara nativos).
  */
 import React, {
+  createElement,
   forwardRef,
   useCallback,
   useEffect,
@@ -13,11 +16,15 @@ import React, {
 } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Mapbox, { MapboxStyles, IS_MAPBOX_NATIVE_AVAILABLE } from '@/config/MapboxConfig';
+import {
+  IS_MAPBOX_NAVIGATION_AVAILABLE,
+  NAVIGATION_MAP_VIEW_IMPL,
+  NavigationViewport,
+} from '@/config/MapboxNavigationConfig';
 import { DRIVER_LOCATION_PUCK_IMAGE } from '@/components/DriverMapLocationMarker';
 import { useAnimatedDriverMarker } from '@/hooks/useAnimatedDriverMarker';
 
 export type LatLng = { latitude: number; longitude: number };
-export type RouteTurn = { coord: LatLng; bearing: number };
 
 export type DriverNavMapboxHandle = {
   setCamera: (opts: {
@@ -38,17 +45,16 @@ export type DriverNavMapboxHandle = {
 
 type Props = {
   initialCenter: LatLng;
-  /** Posición mostrada del conductor (ya proyectada/snappeada por la pantalla). */
   driverCoordinate: LatLng | null;
   driverHeading: number;
   tilted: boolean;
   routeCoords: LatLng[];
-  routeTurns: RouteTurn[];
   showRouteStartTip: boolean;
   showRouteEndTip: boolean;
-  /** Radio tip en “metros visuales” (misma escala que tipRadiusForZoom). */
   tipRadius: number;
-  showTurnArrows: boolean;
+  /** Sesión activa del Navigation SDK: mapa nativo + viewport; oculta ruta/puck propios. */
+  sdkNavigationActive?: boolean;
+  viewportPadding?: { top: number; right: number; bottom: number; left: number };
   onUserGesture?: () => void;
   onCameraChanged?: (zoom: number, pitch: number) => void;
 };
@@ -63,13 +69,47 @@ const TIP_STROKE = '#00E5FF';
 const NAV_GLOW_RING_IMAGE = require('@/assets/images/icon-map-vector/nav-glow-ring.png');
 const DRIVER_PUCK_TILTED_IMAGE = require('@/assets/images/icon-map-vector/location-circle-nav.png');
 const NAV_GLOW_RING_TILTED_IMAGE = require('@/assets/images/icon-map-vector/nav-glow-ring-nav.png');
-const ROUTE_TURN_ARROW_IMAGE = require('@/assets/images/icon-map-vector/route-turn-arrow.png');
-
 const GLOW_PERIOD_MS = 1600;
 const GLOW_TICK_MS = 80;
-const STYLE_URL = MapboxStyles.TRAFFIC_NIGHT || MapboxStyles.DARK;
+const STYLE_URL = MapboxStyles.DARK;
+/** Nombres de vía del estilo Dark: la ruta va debajo para no taparlos. */
+const ROAD_LABEL_LAYER_ID = 'road-label';
 
 const toCoord = (p: LatLng): [number, number] => [p.longitude, p.latitude];
+
+const puckIconSize = (tilted: boolean) =>
+  [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    12,
+    tilted ? 0.22 : 0.18,
+    14,
+    tilted ? 0.32 : 0.26,
+    16,
+    tilted ? 0.42 : 0.34,
+    18,
+    tilted ? 0.52 : 0.42,
+    20,
+    tilted ? 0.62 : 0.5,
+  ] as any;
+
+const glowIconSize = (tilted: boolean) =>
+  [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    12,
+    tilted ? 0.28 : 0.22,
+    14,
+    tilted ? 0.4 : 0.32,
+    16,
+    tilted ? 0.52 : 0.42,
+    18,
+    tilted ? 0.62 : 0.5,
+    20,
+    tilted ? 0.72 : 0.58,
+  ] as any;
 
 const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function DriverNavMapbox(
   {
@@ -78,18 +118,22 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
     driverHeading,
     tilted,
     routeCoords,
-    routeTurns,
     showRouteStartTip,
     showRouteEndTip,
     tipRadius,
-    showTurnArrows,
+    sdkNavigationActive = false,
+    viewportPadding,
     onUserGesture,
     onCameraChanged,
   },
   ref,
 ) {
   const cameraRef = useRef<any>(null);
-  const animatedDriver = useAnimatedDriverMarker(driverCoordinate);
+  const useSdkMap =
+    sdkNavigationActive &&
+    IS_MAPBOX_NAVIGATION_AVAILABLE &&
+    !!NAVIGATION_MAP_VIEW_IMPL;
+  const animatedDriver = useAnimatedDriverMarker(useSdkMap ? null : driverCoordinate);
   const [glow, setGlow] = useState(1);
 
   useEffect(() => {
@@ -180,19 +224,6 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
     };
   }, [showRouteEndTip, routeCoords]);
 
-  const turnsGeo = useMemo(() => {
-    if (!showTurnArrows || routeTurns.length === 0) return null;
-    return {
-      type: 'FeatureCollection' as const,
-      features: routeTurns.map((t, i) => ({
-        type: 'Feature' as const,
-        id: `turn-${i}`,
-        properties: { bearing: t.bearing },
-        geometry: { type: 'Point' as const, coordinates: toCoord(t.coord) },
-      })),
-    };
-  }, [showTurnArrows, routeTurns]);
-
   const puckCoord = animatedDriver
     ? ([animatedDriver.longitude, animatedDriver.latitude] as [number, number])
     : null;
@@ -219,22 +250,28 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
     return <View style={[StyleSheet.absoluteFillObject, styles.fallback]} />;
   }
 
-  // tipRadius ~2–14 (metros en Google); en Mapbox CircleLayer es px → escalar un poco.
-  const tipPx = Math.max(4, Math.min(22, tipRadius * 1.35));
+  const tipPx = Math.max(4, Math.min(18, tipRadius * 1.2));
+
+  const mapViewProps: Record<string, unknown> = {
+    style: StyleSheet.absoluteFillObject,
+    styleURL: STYLE_URL,
+    logoEnabled: false,
+    attributionEnabled: false,
+    compassEnabled: false,
+    scaleBarEnabled: false,
+    pitchEnabled: true,
+    rotateEnabled: true,
+    onTouchStart: handleTouchStart,
+    onCameraChanged: handleCameraChanged,
+  };
+  if (useSdkMap && NAVIGATION_MAP_VIEW_IMPL) {
+    mapViewProps.mapViewImpl = NAVIGATION_MAP_VIEW_IMPL;
+  }
+
+  const ViewportComp = NavigationViewport;
 
   return (
-    <Mapbox.MapView
-      style={StyleSheet.absoluteFillObject}
-      styleURL={STYLE_URL}
-      logoEnabled={false}
-      attributionEnabled={false}
-      compassEnabled={false}
-      scaleBarEnabled={false}
-      pitchEnabled
-      rotateEnabled
-      onTouchStart={handleTouchStart}
-      onCameraChanged={handleCameraChanged}
-    >
+    <Mapbox.MapView {...mapViewProps}>
       <Mapbox.Camera
         ref={cameraRef}
         defaultSettings={{
@@ -247,36 +284,66 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         animationDuration={600}
       />
 
-      <Mapbox.Images
-        images={{
-          puck2d: DRIVER_LOCATION_PUCK_IMAGE,
-          puck3d: DRIVER_PUCK_TILTED_IMAGE,
-          ring2d: NAV_GLOW_RING_IMAGE,
-          ring3d: NAV_GLOW_RING_TILTED_IMAGE,
-          turnArrow: ROUTE_TURN_ARROW_IMAGE,
+      {useSdkMap && ViewportComp
+        ? createElement(ViewportComp, {
+            padding:
+              viewportPadding || {
+                top: 120,
+                bottom: 280,
+                left: 24,
+                right: 24,
+              },
+          })
+        : null}
+
+      <Mapbox.FillExtrusionLayer
+        id="driver-nav-buildings-3d"
+        sourceID="composite"
+        sourceLayerID="building"
+        filter={['==', ['get', 'extrude'], 'true']}
+        minZoomLevel={14}
+        style={{
+          fillExtrusionColor: '#1a3040',
+          fillExtrusionOpacity: 0.72,
+          fillExtrusionHeight: ['get', 'height'],
+          fillExtrusionBase: ['get', 'min_height'],
+          fillExtrusionVerticalGradient: true,
         }}
       />
 
-      {routeGeoJson ? (
+      {!useSdkMap ? (
+        <Mapbox.Images
+          images={{
+            puck2d: DRIVER_LOCATION_PUCK_IMAGE,
+            puck3d: DRIVER_PUCK_TILTED_IMAGE,
+            ring2d: NAV_GLOW_RING_IMAGE,
+            ring3d: NAV_GLOW_RING_TILTED_IMAGE,
+          }}
+        />
+      ) : null}
+
+      {!useSdkMap && routeGeoJson ? (
         <Mapbox.ShapeSource id="driver-nav-route" shape={routeGeoJson}>
           <Mapbox.LineLayer
             id="driver-nav-route-under"
+            belowLayerID={ROAD_LABEL_LAYER_ID}
             style={{
               lineColor: ROUTE_LINE_BLUE,
               lineWidth: 11,
               lineJoin: 'round',
               lineCap: 'round',
-              lineOpacity: 0.95,
+              lineOpacity: 0.9,
             }}
           />
           <Mapbox.LineLayer
             id="driver-nav-route-over"
+            belowLayerID={ROAD_LABEL_LAYER_ID}
             style={{
               lineColor: ROUTE_LINE_GREEN,
               lineWidth: 7,
               lineJoin: 'round',
               lineCap: 'round',
-              lineOpacity: 1,
+              lineOpacity: 0.95,
             }}
           />
         </Mapbox.ShapeSource>
@@ -286,6 +353,7 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         <Mapbox.ShapeSource id="driver-nav-tip-start" shape={tipStartGeo}>
           <Mapbox.CircleLayer
             id="driver-nav-tip-start-fill"
+            belowLayerID={ROAD_LABEL_LAYER_ID}
             style={{
               circleRadius: tipPx,
               circleColor: TIP_START_FILL,
@@ -301,6 +369,7 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         <Mapbox.ShapeSource id="driver-nav-tip-end" shape={tipEndGeo}>
           <Mapbox.CircleLayer
             id="driver-nav-tip-end-fill"
+            belowLayerID={ROAD_LABEL_LAYER_ID}
             style={{
               circleRadius: tipPx,
               circleColor: TIP_END_FILL,
@@ -312,24 +381,7 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         </Mapbox.ShapeSource>
       ) : null}
 
-      {turnsGeo ? (
-        <Mapbox.ShapeSource id="driver-nav-turns" shape={turnsGeo}>
-          <Mapbox.SymbolLayer
-            id="driver-nav-turns-layer"
-            style={{
-              iconImage: 'turnArrow',
-              iconSize: 0.55,
-              iconAllowOverlap: true,
-              iconIgnorePlacement: true,
-              iconRotate: ['get', 'bearing'],
-              iconRotationAlignment: 'map',
-              iconPitchAlignment: 'map',
-            }}
-          />
-        </Mapbox.ShapeSource>
-      ) : null}
-
-      {puckCoord ? (
+      {!useSdkMap && puckCoord ? (
         <Mapbox.ShapeSource
           id="driver-nav-puck-src"
           shape={{
@@ -343,9 +395,10 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         >
           <Mapbox.SymbolLayer
             id="driver-nav-puck-glow"
+            aboveLayerID={ROAD_LABEL_LAYER_ID}
             style={{
               iconImage: tilted ? 'ring3d' : 'ring2d',
-              iconSize: tilted ? 1.15 : 0.95,
+              iconSize: glowIconSize(tilted),
               iconOpacity: ['get', 'glow'],
               iconAllowOverlap: true,
               iconIgnorePlacement: true,
@@ -356,9 +409,10 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
           />
           <Mapbox.SymbolLayer
             id="driver-nav-puck-arrow"
+            aboveLayerID="driver-nav-puck-glow"
             style={{
               iconImage: tilted ? 'puck3d' : 'puck2d',
-              iconSize: tilted ? 1.05 : 0.85,
+              iconSize: puckIconSize(tilted),
               iconAllowOverlap: true,
               iconIgnorePlacement: true,
               iconRotate: ['get', 'heading'],

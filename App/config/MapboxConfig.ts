@@ -43,8 +43,10 @@ try {
     LineLayer: Empty,
     SymbolLayer: Empty,
     FillLayer: Empty,
+    FillExtrusionLayer: Empty,
     CircleLayer: Empty,
     RasterLayer: Empty,
+    Images: Empty,
   };
 }
 

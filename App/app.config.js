@@ -245,7 +245,12 @@ module.exports = {
                 // hoy estan comentados y solo se usa el firebase de JS, sin pods.
                 // @rnmapbox/maps soporta ambos modos, no requiere frameworks.
                 "android": {
-                    "enableHermes": true
+                    "enableHermes": true,
+                    // @rnmapbox/navigation exige New Architecture (RN 0.79+).
+                    "newArchEnabled": true
+                },
+                "ios": {
+                    "newArchEnabled": true
                 }
             }
         ],
@@ -283,9 +288,18 @@ module.exports = {
         [
             "@rnmapbox/maps",
             {
-                "RNMapboxMapsVersion": "11.18.2",
+                // Debe coincidir con el Maps SDK que pincha Navigation (Nav 3.33 → Maps 11.33).
+                "RNMapboxMapsVersion": "11.33.0",
                 "RNMapboxMapsImpl": "mapbox",
                 "RNMapboxMapsDownloadToken": RNMAPBOX_MAPS_DOWNLOAD_TOKEN
+            }
+        ],
+        [
+            "@rnmapbox/navigation",
+            {
+                "RNMapboxNavigationVersion": "3.33.0",
+                "locationWhenInUsePermission":
+                    "TmasPlus uses your location while the app is open to place you on the map, set your pickup point, find available drivers nearby, and calculate the route and fare of your trip. For example, when you request a ride, your pickup location is shared with the driver who accepts it so they can reach you."
             }
         ],
         "expo-router"

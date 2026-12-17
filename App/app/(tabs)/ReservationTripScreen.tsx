@@ -18,6 +18,7 @@ import { activeTripBookings } from '@/hooks/useDriverCancellationWatcher';
 import { API_KEY, getMapboxAccessToken } from '@/config/AppConfig';
 import { DRIVER_LOCATION_PUCK_IMAGE } from '@/components/DriverMapLocationMarker';
 import DriverNavMapbox, { type DriverNavMapboxHandle } from '@/components/DriverNavMapbox';
+import { useDriverTurnByTurn } from '@/hooks/useDriverTurnByTurn';
 import { updateDriverNotification, showDriverActiveNotification } from '@/hooks/DriverNotificationService';
 import DriverOtpVerificationModal from '@/components/DriverOtpVerificationModal';
 import { useDriverTracking } from '@/hooks/useDriverTracking';
@@ -286,10 +287,6 @@ const advanceAlongRoute = (route: LatLng[], snap: RouteSnap, meters: number) => 
   return { point: route[n - 1], bearing: bearingDeg(route[n - 2], route[n - 1]) };
 };
 
-type RouteTurn = { coord: LatLng; bearing: number };
-/** La flecha va sobre el tramo de salida del giro, un poco después de la esquina. */
-const TURN_ARROW_OFFSET_M = 9;
-
 // Formatea una duración en segundos a "Xh Ym" / "Xm Ys" para el resumen de viaje.
 const formatTripDuration = (totalSeconds: number | null | undefined): string => {
   const secs = Math.max(0, Math.round(Number(totalSeconds) || 0));
@@ -395,10 +392,16 @@ const ReservationTripScreen = () => {
   const [inAppNav, setInAppNav] = useState(false);
   const navModeRef = useRef(false);
   const navZoomRef = useRef(NAV_ZOOM);
+  const turnByTurn = useDriverTurnByTurn();
+  const sdkNavActiveRef = useRef(false);
+  useEffect(() => {
+    sdkNavActiveRef.current = turnByTurn.active;
+  }, [turnByTurn.active]);
   const setNavMode = useCallback((on: boolean) => {
     navModeRef.current = on;
     setInAppNav(on);
-  }, []);
+    if (!on) turnByTurn.stop();
+  }, [turnByTurn.stop]);
   /** Copia de la ruta para el callback GPS (pegar el puntero a la vía). */
   const routeCoordsRef = useRef<LatLng[]>([]);
   const [customerPhoto, setCustomerPhoto] = useState<string | null>(null);
@@ -406,7 +409,6 @@ const ReservationTripScreen = () => {
   const [mapZoom, setMapZoom] = useState(17);
   const mapZoomRef = useRef(17);
   const [routeCoords, setRouteCoords] = useState<{ latitude: number; longitude: number }[]>([]);
-  const [routeTurns, setRouteTurns] = useState<RouteTurn[]>([]);
   useEffect(() => {
     routeCoordsRef.current = routeCoords;
   }, [routeCoords]);
@@ -547,8 +549,9 @@ const ReservationTripScreen = () => {
   }, []);
 
   // Cámara Navegar: imperativa (sin estado) para no re-renderizar ni pelear con otros efectos.
+  // Con Navigation SDK activo la cámara la maneja el nativo (`following`).
   const followNavCamera = useCallback((center: LatLng, duration: number) => {
-    if (!navModeRef.current || !mapRef.current) return;
+    if (!navModeRef.current || !mapRef.current || sdkNavActiveRef.current) return;
     mapRef.current.setCamera({
       center,
       heading: navCourseRef.current,
@@ -848,22 +851,7 @@ const ReservationTripScreen = () => {
         const data = await res.json();
         const route = data.routes?.[0];
         if (route?.geometry) {
-          const turns: RouteTurn[] = [];
-          for (const leg of route.legs || []) {
-            for (const step of leg.steps || []) {
-              const m = step.maneuver;
-              if (!m?.location || typeof m.bearing_after !== 'number') continue;
-              if (m.type === 'depart' || m.type === 'arrive') continue;
-              if (!/left|right|uturn/.test(String(m.modifier || ''))) continue;
-              const at = { latitude: m.location[1], longitude: m.location[0] };
-              turns.push({
-                coord: projectMeters(at, m.bearing_after, TURN_ARROW_OFFSET_M),
-                bearing: m.bearing_after,
-              });
-            }
-          }
           setRouteCoords(smoothRoute(decodePolyline(route.geometry, 6)));
-          setRouteTurns(turns);
           return;
         }
       }
@@ -874,26 +862,14 @@ const ReservationTripScreen = () => {
         const data = await res.json();
         const steps: any[] = data.routes?.[0]?.legs?.[0]?.steps || [];
         const full: LatLng[] = [];
-        const turns: RouteTurn[] = [];
         for (const step of steps) {
           const pts = step?.polyline?.points ? decodePolyline(step.polyline.points) : [];
-          if (/left|right|uturn/.test(String(step?.maneuver || '')) && pts.length >= 2) {
-            const out = pts.find(
-              (p) => getDistanceMeters(pts[0].latitude, pts[0].longitude, p.latitude, p.longitude) > 3,
-            );
-            if (out) {
-              const bearing = bearingDeg(pts[0], out);
-              turns.push({ coord: projectMeters(pts[0], bearing, TURN_ARROW_OFFSET_M), bearing });
-            }
-          }
           full.push(...(full.length ? pts.slice(1) : pts));
         }
         if (full.length > 1) {
           setRouteCoords(smoothRoute(full));
-          setRouteTurns(turns);
         } else if (data.routes?.[0]?.overview_polyline?.points) {
           setRouteCoords(decodePolyline(data.routes[0].overview_polyline.points));
-          setRouteTurns([]);
         }
       }
     } catch {}
@@ -948,7 +924,6 @@ const ReservationTripScreen = () => {
       }));
       if (points.length > 1) {
         setRouteCoords(points);
-        setRouteTurns([]);
         setNavMode(false);
         mapRef.current?.fitCoordinates(points, {
           edgePadding: { top: 120, right: 60, bottom: 280, left: 60 },
@@ -1513,13 +1488,34 @@ const ReservationTripScreen = () => {
     Linking.openURL(url);
   };
 
-  // Navegar (tipo Waze): 3D, zoom de calle, centrado en el puntero; el mapa
-  // gira con el curso GPS y la cámara sigue cada fix (followNavCamera).
-  const startInAppNav = () => {
+  // Navegar (tipo Waze): Navigation SDK si el binario lo trae; si no, Maps-only 3D.
+  const startInAppNav = async () => {
     navZoomRef.current = NAV_ZOOM;
-    const center = shownLocationRef.current;
-    // Girar el mapa para dejar la línea de ruta recta hacia el frente de la pantalla.
-    // El puntero no se toca: sigue la brújula.
+    const center = shownLocationRef.current || driverLocation;
+    const dest =
+      phase === 'TRIP_STARTED'
+        ? dropLat && dropLng
+          ? { latitude: dropLat, longitude: dropLng }
+          : null
+        : pickupLat && pickupLng
+          ? { latitude: pickupLat, longitude: pickupLng }
+          : null;
+
+    if (center && dest && turnByTurn.available) {
+      const ok = await turnByTurn.start({
+        origin: center,
+        destination: dest,
+        simulate: false,
+        voiceMuted: false,
+      });
+      if (ok) {
+        setCameraPitch(NAV_PITCH);
+        setNavMode(true);
+        return;
+      }
+    }
+
+    // Fallback Maps-only: 3D, zoom de calle, cámara propia.
     let course = lastHeadingRef.current;
     const route = routeCoordsRef.current;
     const snap = center && route.length > 1 ? snapToRoute(route, center) : null;
@@ -1564,7 +1560,16 @@ const ReservationTripScreen = () => {
     });
   };
 
-  const toggleInAppNav = () => (navModeRef.current ? locateOnMap() : startInAppNav());
+  const formatManeuverDistance = (meters: number | null | undefined) => {
+    if (meters == null || !Number.isFinite(meters)) return '';
+    if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+    return `${Math.max(0, Math.round(meters))} m`;
+  };
+
+  const toggleInAppNav = () => {
+    if (navModeRef.current) locateOnMap();
+    else void startInAppNav();
+  };
 
   const zoomBy = (delta: number) => {
     if (!mapRef.current) return;
@@ -1600,7 +1605,6 @@ const ReservationTripScreen = () => {
   // En espera en recogida el puck ya marca el punto; no pintar punta enorme encima.
   const showRouteEndTip = routeCoords.length > 1 && phase !== 'ARRIVED_AT_PICKUP';
   const puckTilted = inAppNav || cameraPitch >= TILTED_PITCH_DEG;
-  const showTurnArrows = inAppNav || mapZoom >= 15;
 
   const renderPaymentIcon = (size = 14) => {
     const logoUri = getPaymentModeLogoUri(paymentMode);
@@ -1679,13 +1683,16 @@ const ReservationTripScreen = () => {
         driverHeading={driverHeading}
         tilted={puckTilted}
         routeCoords={routeCoords}
-        routeTurns={routeTurns}
         showRouteStartTip={showRouteStartTip}
         showRouteEndTip={showRouteEndTip}
         tipRadius={tipRadius}
-        showTurnArrows={showTurnArrows}
+        sdkNavigationActive={turnByTurn.active}
+        viewportPadding={{ top: 140, right: 24, bottom: Math.max(280, panelHeight + 24), left: 24 }}
         onUserGesture={() => {
-          if (navModeRef.current) setNavMode(false);
+          if (navModeRef.current && !turnByTurn.active) setNavMode(false);
+          else if (turnByTurn.active) {
+            // El SDK pasa a idle al gesto; no cortamos la guía.
+          }
         }}
         onCameraChanged={onNavCameraChanged}
       />
@@ -1715,6 +1722,35 @@ const ReservationTripScreen = () => {
           </View>
         </>
       )}
+
+      {/* Banner turn-by-turn (Navigation SDK) */}
+      {turnByTurn.active && !!turnByTurn.progress?.instruction ? (
+        <View
+          style={[
+            s.maneuverBanner,
+            { top: Math.max(insets.top, 20) + 58 },
+          ]}
+          pointerEvents="none"
+        >
+          <View style={s.maneuverDistBox}>
+            <Text style={s.maneuverDist}>
+              {formatManeuverDistance(turnByTurn.progress.stepDistanceM)}
+            </Text>
+          </View>
+          <View style={s.maneuverTextCol}>
+            <Text style={s.maneuverInstruction} numberOfLines={2}>
+              {turnByTurn.progress.instruction}
+            </Text>
+            {turnByTurn.offRoute ? (
+              <Text style={s.maneuverOffRoute}>Recalculando ruta…</Text>
+            ) : turnByTurn.progress.roadName ? (
+              <Text style={s.maneuverRoad} numberOfLines={1}>
+                {turnByTurn.progress.roadName}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
 
       {/* Top bar */}
       <View style={[s.topBar, { paddingTop: Math.max(insets.top, 20) + 6 }]}>
@@ -2300,6 +2336,34 @@ const s = StyleSheet.create({
   topInfo: { flexDirection: 'row', alignItems: 'center', flex: 1, justifyContent: 'center' },
   phaseDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
   topTitle: { fontSize: 15, fontWeight: '700', color: '#FFF' },
+  maneuverBanner: {
+    position: 'absolute',
+    left: 14,
+    right: 14,
+    zIndex: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: 'rgba(5,26,38,0.94)',
+    borderWidth: 1,
+    borderColor: 'rgba(0,229,255,0.35)',
+  },
+  maneuverDistBox: {
+    minWidth: 64,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0,229,255,0.16)',
+    alignItems: 'center',
+  },
+  maneuverDist: { color: '#00E5FF', fontSize: 16, fontWeight: '800' },
+  maneuverTextCol: { flex: 1, gap: 2 },
+  maneuverInstruction: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  maneuverRoad: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '500' },
+  maneuverOffRoute: { color: '#FFAB40', fontSize: 12, fontWeight: '600' },
   tripCodePill: {
     alignSelf: 'center',
     flexDirection: 'row',
