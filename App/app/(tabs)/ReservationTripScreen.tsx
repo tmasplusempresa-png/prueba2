@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback, useImperativeHandle, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  ActivityIndicator, Image, Linking, Platform, Dimensions, Modal, TextInput, Easing,
+  ActivityIndicator, Image, Linking, Platform, Dimensions, Modal, TextInput,
 } from 'react-native';
 import * as Animatable from 'react-native-animatable';
 import CustomAlert, { AlertButton } from '@/components/CustomAlert';
-import MapView, { Marker, MarkerAnimated, AnimatedRegion, Polyline, Circle, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -16,9 +15,9 @@ import { RootState } from '@/common/store';
 import { SUPABASE_URL, getSupabaseAuthHeaders } from '@/config/SupabaseConfig';
 import supabase from '@/config/SupabaseConfig';
 import { activeTripBookings } from '@/hooks/useDriverCancellationWatcher';
-import { GOOGLE_MAPS_DARK_STYLE } from '@/config/googleMapsDarkStyle';
 import { API_KEY, getMapboxAccessToken } from '@/config/AppConfig';
 import { DRIVER_LOCATION_PUCK_IMAGE } from '@/components/DriverMapLocationMarker';
+import DriverNavMapbox, { type DriverNavMapboxHandle } from '@/components/DriverNavMapbox';
 import { updateDriverNotification, showDriverActiveNotification } from '@/hooks/DriverNotificationService';
 import DriverOtpVerificationModal from '@/components/DriverOtpVerificationModal';
 import { useDriverTracking } from '@/hooks/useDriverTracking';
@@ -51,7 +50,6 @@ import { useRecommendationInfo } from '@/hooks/useRecommendationInfo';
 import { RecommendedByRow } from '@/components/RecommendedByRow';
 import { useTripNotes } from '@/hooks/useTripNotes';
 
-const ROUTE_LINE_BLUE = '#00E5FF';
 const TIP_BASE_ZOOM = 17;
 /** Cámara modo Navegar (tipo Waze): 3D, zoom fijo de calle. */
 const NAV_PITCH = 60;
@@ -69,8 +67,6 @@ const MAX_FIX_ACCURACY_M = 50;
 const MAX_FIX_AGE_MS = 30_000;
 /** Suavizado de brújula (0–1): más bajo = giro más suave. */
 const COMPASS_SMOOTHING = 0.2;
-/** Fracción del giro restante que avanza el puntero por frame (easing). */
-const PUCK_ROTATION_EASING = 0.15;
 /** Igual al intervalo GPS: puntero y cámara se deslizan sin saltos entre fixes. */
 const GPS_INTERVAL_MS = 1000;
 const MARKER_GLIDE_MS = GPS_INTERVAL_MS;
@@ -100,112 +96,9 @@ const projectMeters = (p: LatLng, bearing: number, meters: number): LatLng => {
   return { latitude: (φ2 * 180) / Math.PI, longitude: (λ2 * 180) / Math.PI };
 };
 
-const NAV_GLOW_RING_IMAGE = require('@/assets/images/icon-map-vector/nav-glow-ring.png');
-const DRIVER_PUCK_TILTED_IMAGE = require('@/assets/images/icon-map-vector/location-circle-nav.png');
-const NAV_GLOW_RING_TILTED_IMAGE = require('@/assets/images/icon-map-vector/nav-glow-ring-nav.png');
 /** Desde este pitch de cámara se usa el puntero grande (la perspectiva lo encoge). */
 const TILTED_PITCH_DEG = 25;
-const ROUTE_TURN_ARROW_IMAGE = require('@/assets/images/icon-map-vector/route-turn-arrow.png');
-/** Periodo del parpadeo del borde del puntero. */
-const GLOW_PERIOD_MS = 1600;
-const GLOW_TICK_MS = 80;
 
-type DriverPuckHandle = {
-  setHeading: (deg: number) => void;
-  /** Cámara inclinada: usa la versión grande para compensar la perspectiva. */
-  setTilted: (tilted: boolean) => void;
-};
-
-/**
- * Puntero del conductor. Gira con easing propio (requestAnimationFrame) y solo
- * re-renderiza este marcador, no toda la pantalla. Siempre va acostado sobre el
- * mapa (flat), así en 3D se ve sobre la vía como en Waze.
- */
-const DriverPuck = React.memo(
-  React.forwardRef<DriverPuckHandle, { coordinate: AnimatedRegion }>(({ coordinate }, ref) => {
-    const [rotation, setRotation] = useState(0);
-    const [tilted, setTiltedState] = useState(false);
-    const [glow, setGlow] = useState(1);
-    const shownRef = useRef(0);
-    const targetRef = useRef(0);
-    const frameRef = useRef<number | null>(null);
-
-    useEffect(() => {
-      const start = Date.now();
-      const id = setInterval(() => {
-        const t = ((Date.now() - start) % GLOW_PERIOD_MS) / GLOW_PERIOD_MS;
-        setGlow(0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * Math.PI * 2)));
-      }, GLOW_TICK_MS);
-      return () => clearInterval(id);
-    }, []);
-
-    const step = useCallback(() => {
-      const d = angleDelta(shownRef.current, targetRef.current);
-      if (Math.abs(d) < 0.3) {
-        shownRef.current = targetRef.current;
-        setRotation(targetRef.current);
-        frameRef.current = null;
-        return;
-      }
-      shownRef.current = normalizeDeg(shownRef.current + d * PUCK_ROTATION_EASING);
-      setRotation(shownRef.current);
-      frameRef.current = requestAnimationFrame(step);
-    }, []);
-
-    useImperativeHandle(
-      ref,
-      () => ({
-        setHeading: (deg: number) => {
-          targetRef.current = normalizeDeg(deg);
-          if (frameRef.current == null) frameRef.current = requestAnimationFrame(step);
-        },
-        setTilted: (next: boolean) => setTiltedState(next),
-      }),
-      [step],
-    );
-
-    useEffect(
-      () => () => {
-        if (frameRef.current != null) cancelAnimationFrame(frameRef.current);
-      },
-      [],
-    );
-
-    // Ambos tamaños quedan montados y solo se alterna la opacidad: desmontar un
-    // marcador animado (cambiar key/image) deja una copia fantasma congelada en iOS.
-    const variants = [
-      { id: '2d', visible: !tilted, ring: NAV_GLOW_RING_IMAGE, puck: DRIVER_LOCATION_PUCK_IMAGE },
-      { id: '3d', visible: tilted, ring: NAV_GLOW_RING_TILTED_IMAGE, puck: DRIVER_PUCK_TILTED_IMAGE },
-    ];
-    return (
-      <>
-        {variants.map((v) => (
-          <React.Fragment key={v.id}>
-            <MarkerAnimated
-              coordinate={coordinate as any}
-              anchor={{ x: 0.5, y: 0.5 }}
-              flat
-              opacity={v.visible ? glow : 0}
-              tracksViewChanges={false}
-              zIndex={v.visible ? 20 : 1}
-              image={v.ring}
-            />
-            <MarkerAnimated
-              coordinate={coordinate as any}
-              anchor={{ x: 0.5, y: 0.5 }}
-              flat
-              rotation={rotation}
-              opacity={v.visible ? 1 : 0}
-              tracksViewChanges={false}
-              zIndex={v.visible ? 21 : 1}
-              image={v.puck}
-            />
-          </React.Fragment>
-        ))}
-      </>
-    );
-  }),
-);
 const bearingDeg = (
   a: { latitude: number; longitude: number },
   b: { latitude: number; longitude: number },
@@ -226,11 +119,6 @@ const tipRadiusForZoom = (zoom: number) => {
   const scaled = 7 * Math.pow(1.28, levelsOut) / Math.pow(1.55, levelsIn);
   return Math.min(Math.max(scaled, 2), 14);
 };
-
-const TIP_START_FILL = '#FFFFFF';
-const TIP_END_FILL = 'rgba(244, 143, 177, 0.55)'; // rojo pastel suave
-const TIP_END_STROKE = 'rgba(233, 30, 99, 0.75)';
-const TIP_STROKE = '#00E5FF';
 
 const { width, height } = Dimensions.get('window');
 const BG_IMAGE = require('../../assets/images/bg.png');
@@ -416,7 +304,7 @@ const ReservationTripScreen = () => {
   const nav = useNavigation<any>();
   const route = useRoute();
   const insets = useSafeAreaInsets();
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<DriverNavMapboxHandle>(null);
   const user = useSelector((s: RootState) => s.auth.user) as any;
   const profile = useSelector((s: RootState) => s.auth.profile) as any;
 
@@ -486,20 +374,20 @@ const ReservationTripScreen = () => {
     return 'NAVIGATING_TO_PICKUP';
   });
   const [driverLocation, setDriverLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  /** Posición que ve el puck (proyectada/snappeada); Mapbox la suaviza con tween. */
+  const [driverShown, setDriverShown] = useState<LatLng | null>(null);
+  const [driverHeading, setDriverHeading] = useState(0);
+  const [cameraPitch, setCameraPitch] = useState(0);
   /** Último fix GPS real aceptado. */
   const driverLocationRef = useRef<LatLng | null>(null);
   /** Posición mostrada (con proyección en marcha): destino del puntero y de la cámara. */
   const shownLocationRef = useRef<LatLng | null>(null);
-  const puckRef = useRef<DriverPuckHandle>(null);
   /** Último rumbo enviado al puntero (GPS o brújula). */
   const lastHeadingRef = useRef(0);
   /** Rumbo del mapa en Navegar: solo el curso GPS en marcha (como Waze, la brújula no gira el mapa). */
   const navCourseRef = useRef(0);
   const compassSmoothedRef = useRef<number | null>(null);
   const speedMpsRef = useRef(0);
-  const driverAnim = useRef(
-    new AnimatedRegion({ latitude: 0, longitude: 0, latitudeDelta: 0, longitudeDelta: 0 }),
-  ).current;
   const [inAppNav, setInAppNav] = useState(false);
   const navModeRef = useRef(false);
   const navZoomRef = useRef(NAV_ZOOM);
@@ -653,16 +541,19 @@ const ReservationTripScreen = () => {
 
   const applyHeading = useCallback((target: number) => {
     lastHeadingRef.current = normalizeDeg(target);
-    puckRef.current?.setHeading(lastHeadingRef.current);
+    setDriverHeading(lastHeadingRef.current);
   }, []);
 
   // Cámara Navegar: imperativa (sin estado) para no re-renderizar ni pelear con otros efectos.
   const followNavCamera = useCallback((center: LatLng, duration: number) => {
     if (!navModeRef.current || !mapRef.current) return;
-    mapRef.current.animateCamera(
-      { center, heading: navCourseRef.current, pitch: NAV_PITCH, zoom: navZoomRef.current },
-      { duration },
-    );
+    mapRef.current.setCamera({
+      center,
+      heading: navCourseRef.current,
+      pitch: NAV_PITCH,
+      zoom: navZoomRef.current,
+      duration,
+    });
   }, []);
 
   // GPS (en Android usa el Fused Location Provider de Google Play Services).
@@ -704,23 +595,15 @@ const ReservationTripScreen = () => {
           }
 
           const glideTo = (target: LatLng) => {
-            (driverAnim.timing as any)({
-              latitude: target.latitude,
-              longitude: target.longitude,
-              latitudeDelta: 0,
-              longitudeDelta: 0,
-              duration: MARKER_GLIDE_MS,
-              easing: Easing.linear,
-              useNativeDriver: false,
-            }).start();
-            followNavCamera(target, MARKER_GLIDE_MS);
             shownLocationRef.current = target;
+            setDriverShown(target);
+            followNavCamera(target, MARKER_GLIDE_MS);
           };
 
           if (!prev) {
             const start = snap ? snap.point : next;
-            driverAnim.setValue({ ...start, latitudeDelta: 0, longitudeDelta: 0 } as any);
             shownLocationRef.current = start;
+            setDriverShown(start);
           } else {
             const moved = getDistanceMeters(prev.latitude, prev.longitude, latitude, longitude);
             // Quieto, el GPS "camina" unos metros: no mover el puntero por ruido.
@@ -784,7 +667,7 @@ const ReservationTripScreen = () => {
       cancelled = true;
       sub?.remove();
     };
-  }, [pickupLat, pickupLng, dropLat, dropLng, applyHeading, followNavCamera, driverAnim]);
+  }, [pickupLat, pickupLng, dropLat, dropLng, applyHeading, followNavCamera]);
 
   // Brújula: con el carro quieto o lento, el puntero sigue el giro del celular.
   useEffect(() => {
@@ -1065,7 +948,7 @@ const ReservationTripScreen = () => {
         setRouteCoords(points);
         setRouteTurns([]);
         setNavMode(false);
-        mapRef.current?.fitToCoordinates(points, {
+        mapRef.current?.fitCoordinates(points, {
           edgePadding: { top: 120, right: 60, bottom: 280, left: 60 },
           animated: true,
         });
@@ -1099,7 +982,7 @@ const ReservationTripScreen = () => {
       }
       if (markers.length >= 2) {
         fittedPhaseRef.current = phase;
-        mapRef.current.fitToCoordinates(markers, {
+        mapRef.current.fitCoordinates(markers, {
           edgePadding: { top: 120, right: 60, bottom: 280, left: 60 },
           animated: true,
         });
@@ -1650,25 +1533,33 @@ const ReservationTripScreen = () => {
       }
     }
     navCourseRef.current = course;
-    puckRef.current?.setTilted(true);
+    setCameraPitch(NAV_PITCH);
     setNavMode(true);
     if (!center || !mapRef.current) return;
-    mapRef.current.animateCamera(
-      { center, heading: navCourseRef.current, pitch: NAV_PITCH, zoom: NAV_ZOOM },
-      { duration: 700 },
-    );
+    mapRef.current.setCamera({
+      center,
+      heading: navCourseRef.current,
+      pitch: NAV_PITCH,
+      zoom: NAV_ZOOM,
+      duration: 700,
+    });
   };
 
   // Reubicar: manual, sale de Navegar y recentra en 2D (norte arriba).
   const locateOnMap = () => {
     setNavMode(false);
-    puckRef.current?.setTilted(false);
+    setCameraPitch(0);
+    mapZoomRef.current = OVERVIEW_ZOOM;
+    setMapZoom(OVERVIEW_ZOOM);
     const center = shownLocationRef.current;
     if (!center || !mapRef.current) return;
-    mapRef.current.animateCamera(
-      { center, heading: 0, pitch: 0, zoom: OVERVIEW_ZOOM },
-      { duration: 500 },
-    );
+    mapRef.current.setCamera({
+      center,
+      heading: 0,
+      pitch: 0,
+      zoom: OVERVIEW_ZOOM,
+      duration: 500,
+    });
   };
 
   const toggleInAppNav = () => (navModeRef.current ? locateOnMap() : startInAppNav());
@@ -1684,28 +1575,30 @@ const ReservationTripScreen = () => {
     const next = Math.min(21, Math.max(12, mapZoomRef.current + delta));
     mapZoomRef.current = next;
     setMapZoom(next);
-    mapRef.current.animateCamera({ zoom: next }, { duration: 250 });
+    const center = shownLocationRef.current || {
+      latitude: pickupLat || 4.6367,
+      longitude: pickupLng || -74.0829,
+    };
+    mapRef.current.setCamera({ center, zoom: next, duration: 250 });
   };
 
-  const syncMapZoom = (cameraZoom?: number, latitudeDelta?: number) => {
-    let z = cameraZoom;
-    if (typeof z !== 'number' || !Number.isFinite(z)) {
-      const d = Number(latitudeDelta);
-      if (Number.isFinite(d) && d > 0) z = Math.log2(360 / d);
-    }
-    if (typeof z === 'number' && Number.isFinite(z)) {
-      const clamped = Math.min(21, Math.max(12, z));
+  const onNavCameraChanged = useCallback((zoom: number, pitch: number) => {
+    if (Number.isFinite(zoom)) {
+      const clamped = Math.min(21, Math.max(12, zoom));
       if (Math.abs(clamped - mapZoomRef.current) > 0.05) {
         mapZoomRef.current = clamped;
         setMapZoom(clamped);
       }
     }
-  };
+    if (Number.isFinite(pitch)) setCameraPitch(pitch);
+  }, []);
 
   const tipRadius = tipRadiusForZoom(mapZoom);
   const showRouteStartTip = phase === 'TRIP_STARTED';
   // En espera en recogida el puck ya marca el punto; no pintar punta enorme encima.
   const showRouteEndTip = routeCoords.length > 1 && phase !== 'ARRIVED_AT_PICKUP';
+  const puckTilted = inAppNav || cameraPitch >= TILTED_PITCH_DEG;
+  const showTurnArrows = inAppNav || mapZoom >= 15;
 
   const renderPaymentIcon = (size = 14) => {
     const logoUri = getPaymentModeLogoUri(paymentMode);
@@ -1773,95 +1666,27 @@ const ReservationTripScreen = () => {
 
   return (
     <View style={s.root}>
-      {/* Map */}
-      <MapView
+      {/* Map — Mapbox 3D (solo navegación recogida / en curso) */}
+      <DriverNavMapbox
         ref={mapRef}
-        style={StyleSheet.absoluteFillObject}
-        provider={PROVIDER_GOOGLE}
-        initialRegion={{
+        initialCenter={{
           latitude: pickupLat || 4.6367,
           longitude: pickupLng || -74.0829,
-          latitudeDelta: 0.03,
-          longitudeDelta: 0.03,
         }}
-        showsUserLocation={false}
-        showsMyLocationButton={false}
-        customMapStyle={GOOGLE_MAPS_DARK_STYLE}
-        rotateEnabled
-        pitchEnabled
-        onPanDrag={() => {
-          // Si el conductor arrastra el mapa, deja de seguirlo (como Waze).
+        driverCoordinate={driverShown}
+        driverHeading={driverHeading}
+        tilted={puckTilted}
+        routeCoords={routeCoords}
+        routeTurns={routeTurns}
+        showRouteStartTip={showRouteStartTip}
+        showRouteEndTip={showRouteEndTip}
+        tipRadius={tipRadius}
+        showTurnArrows={showTurnArrows}
+        onUserGesture={() => {
           if (navModeRef.current) setNavMode(false);
         }}
-        onRegionChangeComplete={(region) => {
-          Promise.resolve(mapRef.current?.getCamera?.())
-            .then((cam: any) => {
-              if (typeof cam?.pitch === 'number') {
-                puckRef.current?.setTilted(cam.pitch >= TILTED_PITCH_DEG);
-              }
-              if (typeof cam?.zoom === 'number') syncMapZoom(cam.zoom);
-              else syncMapZoom(undefined, region.latitudeDelta);
-            })
-            .catch(() => syncMapZoom(undefined, region.latitudeDelta));
-        }}
-      >
-        {driverLocation && <DriverPuck ref={puckRef} coordinate={driverAnim} />}
-
-        {/* Route polyline + puntas dinámicas (misma escala que halo navegar) */}
-        {routeCoords.length > 1 && (
-          <>
-            <Polyline
-              coordinates={routeCoords}
-              strokeWidth={11}
-              strokeColor={ROUTE_LINE_BLUE}
-              lineJoin="round"
-              lineCap="round"
-              zIndex={2}
-            />
-            <Polyline
-              coordinates={routeCoords}
-              strokeWidth={7}
-              strokeColor="#00E676"
-              lineJoin="round"
-              lineCap="round"
-              zIndex={3}
-            />
-            {(inAppNav || mapZoom >= 15) &&
-              routeTurns.map((t, i) => (
-                <Marker
-                  key={`turn-${i}-${t.coord.latitude}-${t.coord.longitude}`}
-                  coordinate={t.coord}
-                  anchor={{ x: 0.5, y: 0.5 }}
-                  flat
-                  rotation={t.bearing}
-                  tracksViewChanges={false}
-                  zIndex={4}
-                  image={ROUTE_TURN_ARROW_IMAGE}
-                />
-              ))}
-            {showRouteStartTip && (
-              <Circle
-                center={routeCoords[0]}
-                radius={tipRadius}
-                fillColor={TIP_START_FILL}
-                strokeColor={TIP_STROKE}
-                strokeWidth={2}
-                zIndex={5}
-              />
-            )}
-            {showRouteEndTip && (
-              <Circle
-                center={routeCoords[routeCoords.length - 1]}
-                radius={tipRadius}
-                fillColor={TIP_END_FILL}
-                strokeColor={TIP_END_STROKE}
-                strokeWidth={2}
-                zIndex={5}
-              />
-            )}
-          </>
-        )}
-      </MapView>
+        onCameraChanged={onNavCameraChanged}
+      />
 
       {/* Controles: siempre encima del panel; ocultos en llegada/OTP */}
       {phase !== 'ARRIVED_AT_PICKUP' && panelHeight < height * 0.65 && (
@@ -1919,9 +1744,10 @@ const ReservationTripScreen = () => {
 
           <TouchableOpacity style={s.topBtn} onPress={() => {
             setNavMode(false);
-            mapRef.current?.fitToCoordinates(
+            setCameraPitch(0);
+            mapRef.current?.fitCoordinates(
               [
-                ...(driverLocation ? [driverLocation] : []),
+                ...(driverShown ? [driverShown] : driverLocation ? [driverLocation] : []),
                 ...(pickupLat ? [{ latitude: pickupLat, longitude: pickupLng }] : []),
                 ...(dropLat && phase === 'TRIP_STARTED' ? [{ latitude: dropLat, longitude: dropLng }] : []),
               ],
