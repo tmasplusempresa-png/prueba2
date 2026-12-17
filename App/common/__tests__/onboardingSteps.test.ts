@@ -8,7 +8,7 @@ const full = {
 describe('buildOnboardingSteps', () => {
   it('conductor con todo completo no tiene pendientes', () => {
     const steps = buildOnboardingSteps('driver', full, 1);
-    expect(steps).toHaveLength(9);
+    expect(steps).toHaveLength(10);
     expect(steps.every((s) => s.done)).toBe(true);
   });
 
@@ -22,9 +22,18 @@ describe('buildOnboardingSteps', () => {
     expect(steps.find((s) => s.key === 'vehicle')?.done).toBe(true);
   });
 
-  it('cliente: solo cédula y foto', () => {
+  it('cliente: solo cédula (frente) y foto; no pide el reverso', () => {
     const steps = buildOnboardingSteps('customer', { verify_id_image: 'a' }, null);
-    expect(steps.map((s) => [s.key, s.done])).toEqual([['id_front', true], ['id_back', false], ['profile_image', false]]);
+    expect(steps.map((s) => [s.key, s.done])).toEqual([['id_front', true], ['profile_image', false]]);
+  });
+
+  it('cliente con cédula frente y foto no tiene pendientes aunque falte el reverso', () => {
+    const steps = buildOnboardingSteps(
+      'customer',
+      { verify_id_image: 'a', profile_image: 'b' },
+      null,
+    );
+    expect(steps.every((s) => s.done)).toBe(true);
   });
 
   it('otros tipos no tienen pasos', () => {

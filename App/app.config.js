@@ -228,7 +228,8 @@ module.exports = {
                     "./assets/sounds/notifi.mpeg",
                     "./assets/sounds/horn.wav",
                     "./assets/sounds/repeat.wav",
-                    "./assets/sounds/firstoption.mp3"
+                    "./assets/sounds/firstoption.mp3",
+                    "./assets/sounds/sound-ms.mp3"
                 ]
             }
         ],

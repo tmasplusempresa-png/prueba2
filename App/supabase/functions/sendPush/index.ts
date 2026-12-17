@@ -37,7 +37,7 @@ interface SendPushBody {
   title: string;
   body: string;
   data?: Record<string, unknown>;
-  sound?: "horn" | "notifi" | "default";
+  sound?: "horn" | "notifi" | "chat" | "default";
   channelId?: string;
 }
 
@@ -109,7 +109,13 @@ serve(async (req: Request) => {
   }
 
   const soundValue =
-    sound === "horn" ? "horn.wav" : sound === "notifi" ? "notifi.mpeg" : "default";
+    sound === "horn"
+      ? "horn.wav"
+      : sound === "notifi"
+        ? "notifi.mpeg"
+        : sound === "chat"
+          ? "sound-ms.mp3"
+          : "default";
 
   // Un mensaje por DISPOSITIVO
   const messages = eligible.map((d: DeviceRow) => ({

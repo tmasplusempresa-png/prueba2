@@ -68,7 +68,7 @@ const DRIVER_STAGES: Stage[] = [
 
 const CUSTOMER_STAGES: Stage[] = [
   { key: 'foto', label: 'Foto de perfil', target: 'Docs', button: 'Subir foto', stepKeys: ['profile_image'] },
-  { key: 'cedula', label: 'Cédula', target: 'ImageGallery', button: 'Subir documentos', stepKeys: ['id_front', 'id_back'] },
+  { key: 'cedula', label: 'Cédula', target: 'ImageGallery', button: 'Subir documentos', stepKeys: ['id_front'] },
 ];
 
 /**

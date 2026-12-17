@@ -28,6 +28,7 @@ export interface NotificationData {
     | 'destination_changed_contact'
     | 'service_ended'
     | 'service_ended_contact'
+    | 'chat-message'
     | 'unknown';
   bookingId?: string;
   role?: 'driver' | 'customer';
@@ -117,6 +118,10 @@ export const handleNotificationResponse = async (
         if (data.bookingId) {
           navigateToRootScreen(navigation, 'CustomerActiveTrip', { bookingId: data.bookingId });
         }
+        break;
+
+      case 'chat-message':
+        await handleChatMessageNotification(data, navigation);
         break;
 
       case 'destination_change_response':
@@ -226,6 +231,21 @@ const handleIncomingCallNotification = async (
 /**
  * Maneja actualizaciones de reserva
  */
+const handleChatMessageNotification = async (
+  data: NotificationData,
+  navigation: NavigationProp<any>,
+): Promise<void> => {
+  if (!data.bookingId) return;
+  const screen = data.role === 'driver' ? 'ReservationTrip' : 'CustomerActiveTrip';
+  setTimeout(() => {
+    try {
+      navigation.navigate(screen, { bookingId: data.bookingId });
+    } catch (error) {
+      console.warn('[NotificationHandlers] Error navegando al chat del viaje:', error);
+    }
+  }, 500);
+};
+
 const handleBookingUpdateNotification = async (
   data: NotificationData,
   navigation: NavigationProp<any>,

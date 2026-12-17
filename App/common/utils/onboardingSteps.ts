@@ -81,9 +81,9 @@ export function buildOnboardingSteps(
   }
 
   if (t === 'customer') {
+    // El cliente solo sube el frente de la cédula (igual que ImageGallery).
     return [
       { key: 'id_front', label: 'Cédula (frente)', done: hasValue(p.verify_id_image), target: 'ImageGallery' },
-      { key: 'id_back', label: 'Cédula (reverso)', done: hasValue(p.verify_id_image_bk), target: 'ImageGallery' },
       { key: 'profile_image', label: 'Foto de perfil', done: hasValue(p.profile_image), target: 'Docs' },
     ];
   }

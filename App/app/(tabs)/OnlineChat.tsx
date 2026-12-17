@@ -33,6 +33,7 @@ import {
 import adminIcon from '../../assets/images/logo1024x1024.png';
 import { StatusBar } from 'expo-status-bar';
 import { useHeaderTopPadding } from '@/hooks/useHeaderTopPadding';
+import { setActiveChatBooking } from '@/common/services/chatNotificationService';
 
 type Props = NativeStackScreenProps<any>;
 
@@ -78,6 +79,11 @@ const ChatScreen = ({ navigation }: Props) => {
     // Al ver el chat, reseteamos el badge de no leídos.
     await markChatRead(bookingId, myRole);
   }, [bookingId, myRole]);
+
+  useEffect(() => {
+    if (bookingId) setActiveChatBooking(String(bookingId));
+    return () => setActiveChatBooking(null);
+  }, [bookingId]);
 
   useEffect(() => {
     loadMessages();

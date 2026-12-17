@@ -64,6 +64,8 @@ export default async function GetPushToken() {
         lightColor: '#00f4f5',
         sound: 'default',
       });
+      const { ensureChatNotificationChannel } = await import('@/common/services/chatNotificationService');
+      await ensureChatNotificationChannel();
       // Renombrados a *-v2 para forzar re-creación del canal en Android.
       // Los canales son INMUTABLES una vez creados en el dispositivo del
       // usuario. Como el `horn.wav` original faltaba en el bundle desde el
