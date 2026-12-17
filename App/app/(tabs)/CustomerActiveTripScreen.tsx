@@ -36,6 +36,7 @@ import { haversineKm, formatDistanceAndEta, DistanceEtaState } from '@/common/se
 import { shareTrip } from '@/common/utils/tripShare';
 import { useAnimatedDriverMarker, fitPickupAndDriver, shouldRefitCamera } from '@/hooks/useAnimatedDriverMarker';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
+import { useIncomingChatAlerts } from '@/hooks/useIncomingChatAlerts';
 import FloatingChatModal from '@/components/FloatingChatModal';
 import ProfilePhotoPreview from '@/components/ProfilePhotoPreview';
 import CustomAlert, { AlertType } from '@/components/CustomAlert';
@@ -225,6 +226,13 @@ const CustomerActiveTripScreen = () => {
     'customer',
     !!(booking?.id || bookingId)
   );
+  const [chatVisible, setChatVisible] = useState(false);
+  useIncomingChatAlerts(
+    booking?.id || bookingId,
+    'customer',
+    chatVisible,
+    !!(booking?.id || bookingId),
+  );
   const billedCompany = useBookingCompany(
     booking?.id || bookingId,
     isCorporatePayment(booking?.payment_mode)
@@ -233,7 +241,6 @@ const CustomerActiveTripScreen = () => {
     booking?.id || bookingId,
     isRecommendedPayment(booking?.payment_mode)
   );
-  const [chatVisible, setChatVisible] = useState(false);
   const fadeAnimAlert = useRef(new Animated.Value(0)).current;
   const scaleAnimAlert = useRef(new Animated.Value(0.85)).current;
 

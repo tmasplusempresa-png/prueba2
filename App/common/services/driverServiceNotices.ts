@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const NOTICES_KEY = 'driver_service_notices_v1';
 const TAKEN_GHOSTS_KEY = 'driver_taken_reservation_ghosts_v1';
 
-/** Tiempo que permanece visible un servicio/reserva ya tomado (3 minutos). */
-export const TAKEN_SERVICE_TTL_MS = 3 * 60 * 1000;
+/** Tiempo que permanece visible un servicio/reserva ya tomado (2 minutos). */
+export const TAKEN_SERVICE_TTL_MS = 2 * 60 * 1000;
 /** @deprecated usar TAKEN_SERVICE_TTL_MS — alias para compatibilidad */
 export const TAKEN_RESERVATION_TTL_MS = TAKEN_SERVICE_TTL_MS;
 
@@ -91,14 +91,31 @@ export async function clearServiceNotices(): Promise<void> {
   await writeJson(NOTICES_KEY, []);
 }
 
+/** Quita el aviso de la campana (p. ej. cuando este mismo conductor lo aceptó). */
+export async function removeServiceNotice(bookingId: string): Promise<void> {
+  const id = String(bookingId || '').trim();
+  if (!id) return;
+  const prev = await readJson<ServiceNotice[]>(NOTICES_KEY, []);
+  const next = prev.filter((n) => n.bookingId !== id);
+  if (next.length !== prev.length) await writeJson(NOTICES_KEY, next);
+}
+
 /**
  * Marca una notificación como tomada.
  * Si ya tenía takenExpiresAt vigente, NO lo resetea (evita reiniciar el contador al abrir el modal).
+ * `takenAtMs` = momento en que otro conductor lo aceptó (p. ej. updated_at del booking).
  */
-export async function markNoticeTaken(bookingId: string): Promise<ServiceNotice | null> {
+export async function markNoticeTaken(
+  bookingId: string,
+  takenAtMs?: number | null,
+): Promise<ServiceNotice | null> {
   if (!bookingId) return null;
   const prev = await readJson<ServiceNotice[]>(NOTICES_KEY, []);
   const now = Date.now();
+  const base =
+    typeof takenAtMs === 'number' && Number.isFinite(takenAtMs) && takenAtMs > 0
+      ? takenAtMs
+      : now;
   let found: ServiceNotice | null = null;
   let changed = false;
   const next = prev.map((n) => {
@@ -108,11 +125,28 @@ export async function markNoticeTaken(bookingId: string): Promise<ServiceNotice 
       return n;
     }
     changed = true;
-    found = { ...n, takenExpiresAt: now + TAKEN_SERVICE_TTL_MS };
+    found = { ...n, takenExpiresAt: base + TAKEN_SERVICE_TTL_MS };
     return found;
   });
   if (changed) await writeJson(NOTICES_KEY, next);
+  // Si el TTL ya venció (aceptado hace más de 2 min), no devolver el aviso.
+  if (found?.takenExpiresAt && found.takenExpiresAt <= now) return null;
   return found;
+}
+
+/** Parsea updated_at / timestamps de booking para anclar el contador. */
+export function parseBookingTakenAtMs(booking: Record<string, unknown> | null | undefined): number | null {
+  if (!booking) return null;
+  const raw =
+    booking.updated_at ??
+    booking.updatedAt ??
+    booking.aceptado_en ??
+    booking.accepted_at ??
+    booking.driver_accepted_time;
+  if (raw == null || raw === '') return null;
+  const normalized = String(raw).includes('T') ? String(raw) : String(raw).replace(' ', 'T');
+  const ms = Date.parse(normalized);
+  return Number.isFinite(ms) ? ms : null;
 }
 
 export async function getTakenReservationGhosts(): Promise<TakenReservationGhost[]> {
@@ -124,7 +158,7 @@ export async function getTakenReservationGhosts(): Promise<TakenReservationGhost
 }
 
 /**
- * Fantasma solo para RESERVAS en el tab Reservas (3 min tras ser aceptadas por otro).
+ * Fantasma solo para RESERVAS en el tab Reservas (2 min tras ser aceptadas por otro).
  * Conserva expiresAt original si ya existía — no reinicia el contador.
  */
 export async function upsertTakenReservationGhost(

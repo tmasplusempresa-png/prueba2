@@ -8,6 +8,7 @@
  */
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
+import { shouldShowChatPush } from '@/common/services/chatNotificationService';
 
 let Notifications: typeof import('expo-notifications') | null = null;
 
@@ -28,6 +29,8 @@ async function getNotifications() {
 const DRIVER_NOTIFICATION_ID = 'driver-active-notification';
 const DRIVER_CHANNEL_ID = 'driver-active';
 const NEW_BOOKING_CHANNEL_ID = 'driver-new-booking';
+const REPEAT_BOOKING_CHANNEL_ID = 'bookings-repeat-v2';
+export const REPEAT_BOOKING_NOTICE_MS = 32_000;
 
 /* ── Setup the persistent notification channel (Android only, call once) ── */
 export async function setupDriverNotificationChannel() {
@@ -53,6 +56,16 @@ export async function setupDriverNotificationChannel() {
     enableVibrate: true,
     vibrationPattern: [0, 250, 200, 250],
   });
+  await N.setNotificationChannelAsync(REPEAT_BOOKING_CHANNEL_ID, {
+    name: 'Servicios pendientes',
+    importance: N.AndroidImportance.HIGH,
+    description: 'Vuelve a avisar si un servicio sigue sin conductor',
+    lightColor: '#00E5FF',
+    lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC,
+    showBadge: true,
+    enableVibrate: true,
+    vibrationPattern: [0, 500, 500, 500],
+  });
 }
 
 /* ── Un solo aviso por servicio nuevo ──
@@ -73,11 +86,34 @@ export function claimNewBookingNotice(bookingId: unknown): boolean {
   return true;
 }
 
+/** Marca el instante del primer aviso para que el reintento de 32 s no salga de inmediato. */
+export function rememberBookingNotice(bookingId: unknown): void {
+  const id = String(bookingId ?? '').trim();
+  if (!id) return;
+  const now = Date.now();
+  for (const [key, at] of claimedBookings) if (now - at > DEDUPE_MS) claimedBookings.delete(key);
+  if (!claimedBookings.has(id)) claimedBookings.set(id, now);
+}
+
+/** Permite otro aviso del mismo servicio si ya pasaron 32 s y sigue libre. */
+export function claimRepeatBookingNotice(bookingId: unknown): boolean {
+  const id = String(bookingId ?? '').trim();
+  if (!id) return true;
+  const now = Date.now();
+  for (const [key, at] of claimedBookings) if (now - at > DEDUPE_MS) claimedBookings.delete(key);
+  const last = claimedBookings.get(id) ?? 0;
+  if (last && now - last < REPEAT_BOOKING_NOTICE_MS) return false;
+  claimedBookings.set(id, now);
+  return true;
+}
+
 /** Comportamiento en primer plano: oculta el push de un servicio que la cartelera ya avisó. */
 export function foregroundNotificationBehavior(notification: any) {
   const data = notification?.request?.content?.data as Record<string, unknown> | undefined;
+  const chatShow = shouldShowChatPush(data);
   const show =
-    !data || !NEW_BOOKING_PUSH_TYPES.has(String(data.type)) || claimNewBookingNotice(data.bookingId);
+    chatShow &&
+    (!data || !NEW_BOOKING_PUSH_TYPES.has(String(data.type)) || claimNewBookingNotice(data.bookingId));
   return {
     shouldShowAlert: show,
     shouldPlaySound: show,
@@ -95,13 +131,16 @@ export async function notifyNewBooking(
 ) {
   const N = await getNotifications();
   if (!N) return;
+  const repeat = Boolean(data?.repeat);
   await N.scheduleNotificationAsync({
     content: {
       title,
       body,
       data: { type: 'new-booking', ...(data || {}) },
       sound: true,
-      ...(Platform.OS === 'android' ? { channelId: NEW_BOOKING_CHANNEL_ID } : {}),
+      ...(Platform.OS === 'android'
+        ? { channelId: repeat ? REPEAT_BOOKING_CHANNEL_ID : NEW_BOOKING_CHANNEL_ID }
+        : {}),
     },
     trigger: null,
   });

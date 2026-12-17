@@ -33,6 +33,7 @@ import { formatBookingFareRange } from '@/constants/fare';
 import { submitTripRating } from '@/common/utils/userRating';
 import { preferredConductorId } from '@/common/utils/driverIds';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
+import { useIncomingChatAlerts } from '@/hooks/useIncomingChatAlerts';
 import FloatingChatModal from '@/components/FloatingChatModal';
 import ProfilePhotoPreview from '@/components/ProfilePhotoPreview';
 import StarRating from 'react-native-star-rating-widget';
@@ -340,6 +341,9 @@ const ReservationTripScreen = () => {
   const { info: recommendation } = useRecommendationInfo(reservation?.id, isRecommendedPayment(reservation?.payment_mode));
   const tripNotes = useTripNotes(reservation?.id, reservation?.observations);
   const [notesExpanded, setNotesExpanded] = useState(false);
+  const unreadChatCount = useChatUnreadCount(reservation?.id, 'driver', !!reservation?.id);
+  const [chatVisible, setChatVisible] = useState(false);
+  useIncomingChatAlerts(reservation?.id, 'driver', chatVisible, !!reservation?.id);
 
   if (!reservation) {
     return (
@@ -398,8 +402,6 @@ const ReservationTripScreen = () => {
   /** Copia de la ruta para el callback GPS (pegar el puntero a la vía). */
   const routeCoordsRef = useRef<LatLng[]>([]);
   const [customerPhoto, setCustomerPhoto] = useState<string | null>(null);
-  const unreadChatCount = useChatUnreadCount(reservation?.id, 'driver', !!reservation?.id);
-  const [chatVisible, setChatVisible] = useState(false);
   const [panelHeight, setPanelHeight] = useState(300);
   const [mapZoom, setMapZoom] = useState(17);
   const mapZoomRef = useRef(17);

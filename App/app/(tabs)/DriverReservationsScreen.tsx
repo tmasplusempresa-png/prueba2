@@ -3,7 +3,7 @@ import { evaluateAcceptGate, isDriverRegistrationIncomplete, requestOnboardingMo
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, Image,
   ActivityIndicator, RefreshControl, Platform, Dimensions, Modal, ScrollView,
-  LayoutAnimation, UIManager, Animated, Easing,
+  LayoutAnimation, UIManager, Animated, Easing, AppState,
 } from 'react-native';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -24,7 +24,18 @@ import { FIXED_TEXT_PROPS } from '@/common/utils/typography';
 import { collectDriverIdCandidates, preferredConductorId } from '@/common/utils/driverIds';
 import { useAppDispatch } from '@/common/store/hooks';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabaseAuthHeaders } from '@/config/SupabaseConfig';
-import { updateDriverNotification, notifyNewBooking, claimNewBookingNotice } from '@/hooks/DriverNotificationService';
+import {
+  updateDriverNotification,
+  notifyNewBooking,
+  claimNewBookingNotice,
+  claimRepeatBookingNotice,
+  rememberBookingNotice,
+} from '@/hooks/DriverNotificationService';
+import {
+  CURTAIN_BUMP_MS,
+  orderCurtainServices,
+  rememberCurtainSightings,
+} from '@/common/utils/driverCurtainOrder';
 import { fetchMemberships } from '@/common/reducers/membershipSlice';
 import { findActiveMembership } from '@/common/utils/membershipStatus';
 import { toCanonicalCarType } from '@/common/utils/carType';
@@ -38,11 +49,9 @@ import { useActiveTripBanner } from '@/hooks/useActiveTripBanner';
 import { ActiveTripBannerCard } from '@/components/ActiveTripFloatingBanner';
 import {
   recordServiceNotice,
-  listServiceNotices,
-  getTakenReservationGhosts,
-  upsertTakenReservationGhost,
-  formatCountdown,
-  type TakenReservationGhost,
+  removeServiceNotice,
+  markNoticeTaken,
+  parseBookingTakenAtMs,
 } from '@/common/services/driverServiceNotices';
 
 const IMMEDIATE_RANGE_KM = 3;
@@ -336,9 +345,11 @@ const DriverReservationsScreen = ({
   }, [dispatch, driverConductorId]);
 
   const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [takenGhosts, setTakenGhosts] = useState<TakenReservationGhost[]>([]);
-  const [nowTick, setNowTick] = useState(Date.now());
   const lastPendingReservationsRef = useRef<Reservation[]>([]);
+  const reservationsRef = useRef<Reservation[]>([]);
+  const immediateServicesRef = useRef<Reservation[]>([]);
+  const curtainSeenAtRef = useRef<Record<string, number>>({});
+  const [curtainBumpAt, setCurtainBumpAt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
@@ -578,13 +589,14 @@ const DriverReservationsScreen = ({
     try {
       const headers = await getSupabaseAuthHeaders();
       // Programadas: en aplicacioncore booking_type = 'scheduled' (legacy: 'reservation')
-      const url = `${SUPABASE_URL}/rest/v1/bookings?booking_type=in.(scheduled,reservation)&status=eq.PENDING&order=booking_date.asc`;
+      const url = `${SUPABASE_URL}/rest/v1/bookings?booking_type=in.(scheduled,reservation)&status=eq.PENDING&order=created_at.desc`;
       console.log('[RESERVAS] Trayendo reservas con filtro:', url);
       const res = await fetch(url, { headers });
       console.log(`📡 [RESERVAS] Response status: ${res.status}`);
       if (!res.ok) {
         const errText = await res.text();
         console.warn('❌ [RESERVAS] Fetch status:', res.status, errText);
+        reservationsRef.current = [];
         setReservations([]);
         emitAvailableCounts({ reservation: 0 });
         return;
@@ -627,6 +639,8 @@ const DriverReservationsScreen = ({
             `Recogida: ${pickup}${when}${distTxt}`,
             { bookingId: it.id, bookingType: 'reservation' },
           ).catch(() => {});
+        } else {
+          rememberBookingNotice(id);
         }
         recordServiceNotice({
           bookingId: id,
@@ -640,26 +654,26 @@ const DriverReservationsScreen = ({
         }).catch(() => {});
       }
 
-      // Reservas que desaparecieron del PENDING → si otro las tomó, fantasma 3 min
-      const prevList = lastPendingReservationsRef.current;
-      const candidateIds = new Set<string>(prevList.map((p) => String(p.id)));
-      try {
-        const notices = await listServiceNotices();
-        for (const n of notices) {
-          if (n.bookingType === 'reservation') candidateIds.add(n.bookingId);
-        }
-      } catch {
-        // ignore
-      }
-      for (const id of candidateIds) {
-        if (currentIds.has(id)) continue;
+      // Reservas que salieron del PENDING: si otro las tomó, anclar TTL ya (no al abrir campana).
+      const prevRes = lastPendingReservationsRef.current;
+      const myIds = new Set(driverIdCandidates);
+      for (const prev of prevRes) {
+        const prevId = String(prev.id);
+        if (currentIds.has(prevId)) continue;
         try {
-          const detailUrl = `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(id)}&select=*&limit=1`;
+          const detailUrl =
+            `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(prevId)}` +
+            `&select=id,status,driver,driver_id,updated_at,booking_type&limit=1`;
           const dRes = await fetch(detailUrl, { headers });
           if (!dRes.ok) continue;
           const rows = await dRes.json();
           const row = Array.isArray(rows) ? rows[0] : null;
           if (!row) continue;
+          const assignedId = String(row.driver || row.driver_id || '').trim();
+          if (assignedId && myIds.has(assignedId)) {
+            await removeServiceNotice(prevId);
+            continue;
+          }
           const st = String(row.status || '').toUpperCase();
           const taken =
             st === 'ACCEPTED' ||
@@ -667,19 +681,23 @@ const DriverReservationsScreen = ({
             st === 'STARTED' ||
             st === 'IN_PROGRESS' ||
             st === 'TRIP_STARTED' ||
-            Boolean(String(row.driver || row.driver_id || '').trim());
+            Boolean(assignedId);
           if (taken) {
-            await upsertTakenReservationGhost(row);
+            await markNoticeTaken(prevId, parseBookingTakenAtMs(row));
           }
         } catch {
-          // ignore per-id
+          // ignore
         }
       }
 
-      const ghosts = await getTakenReservationGhosts();
-      setTakenGhosts(ghosts);
       lastPendingReservationsRef.current = list;
       seenReservationIdsRef.current = currentIds;
+      reservationsRef.current = list;
+      curtainSeenAtRef.current = rememberCurtainSightings(
+        [...list, ...immediateServicesRef.current],
+        curtainSeenAtRef.current,
+        Date.now(),
+      );
       setReservations(list);
       emitAvailableCounts({ reservation: list.length });
     } catch (e) {
@@ -688,20 +706,11 @@ const DriverReservationsScreen = ({
       setLoading(false);
       setRefreshing(false);
     }
-  }, [activeCarType, emitAvailableCounts]);
+  }, [activeCarType, driverIdCandidates, emitAvailableCounts]);
 
-  // Cargar fantasmas al montar + ticker de cuenta regresiva
   useEffect(() => {
-    getTakenReservationGhosts().then(setTakenGhosts).catch(() => {});
-    const tick = setInterval(() => {
-      const now = Date.now();
-      setNowTick(now);
-      setTakenGhosts((prev) => {
-        const alive = prev.filter((g) => g.expiresAt > now);
-        return alive.length === prev.length ? prev : alive;
-      });
-    }, 1000);
-    return () => clearInterval(tick);
+    const bump = setInterval(() => setCurtainBumpAt(Date.now()), CURTAIN_BUMP_MS);
+    return () => clearInterval(bump);
   }, []);
 
   /* ── Buscar servicios inmediatos disponibles ── */
@@ -743,6 +752,7 @@ const DriverReservationsScreen = ({
       
       if (!Array.isArray(allData)) {
         console.log('⚠️ ERROR: allData no es array:', typeof allData);
+        immediateServicesRef.current = [];
         setImmediateServices([]);
         emitAvailableCounts({ immediate: 0 });
         return;
@@ -752,6 +762,7 @@ const DriverReservationsScreen = ({
 
       if (!driverCarType) {
         console.log('[INMEDIATOS] Sin vehículo activo: no se muestran servicios.');
+        immediateServicesRef.current = [];
         setImmediateServices([]);
         emitAvailableCounts({ immediate: 0 });
         return;
@@ -835,6 +846,8 @@ const DriverReservationsScreen = ({
             `Recogida: ${pickup}${distTxt}`,
             { bookingId: it.id, bookingType: 'immediate' },
           ).catch(() => {});
+        } else {
+          rememberBookingNotice(id);
         }
         recordServiceNotice({
           bookingId: id,
@@ -848,51 +861,86 @@ const DriverReservationsScreen = ({
         }).catch(() => {});
       }
 
-      // Detectar servicios que desaparecieron porque el cliente canceló
+      // Servicios que salieron del PENDING: cancelados o tomados por otro (anclar TTL ya).
       if (previous) {
+        const myIds = new Set(driverIdCandidates);
         for (const prevId of previous) {
-          if (!currentIds.has(prevId) && !notifiedCancelledIdsRef.current.has(prevId)) {
-            const disappeared = allData.find((b: any) => String(b.id) === prevId);
-            if (
-              disappeared &&
-              String(disappeared.status || '').toUpperCase() === 'CANCELLED' &&
-              disappeared.cancelled_by === 'customer'
-            ) {
-              notifiedCancelledIdsRef.current.add(prevId);
-              const customerName = disappeared.customer_name || 'El cliente';
-              const reference = disappeared.reference ? ` (${disappeared.reference})` : '';
-              notifyNewBooking(
-                '❌ Servicio cancelado por el cliente',
-                `${customerName} canceló el servicio${reference}`,
-                { bookingId: disappeared.id, bookingType: 'immediate' },
-              ).catch(() => {});
+          if (currentIds.has(prevId)) continue;
+          try {
+            const detailUrl =
+              `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(prevId)}` +
+              `&select=id,status,driver,driver_id,customer_name,reference,cancelled_by,updated_at&limit=1`;
+            const dRes = await fetch(detailUrl, { headers });
+            if (!dRes.ok) continue;
+            const rows = await dRes.json();
+            const row = Array.isArray(rows) ? rows[0] : null;
+            if (!row) continue;
+            const st = String(row.status || '').toUpperCase();
+            const assignedId = String(row.driver || row.driver_id || '').trim();
+            if (assignedId && myIds.has(assignedId)) {
+              await removeServiceNotice(prevId);
+              continue;
             }
+            if (st === 'CANCELLED' && row.cancelled_by === 'customer') {
+              if (!notifiedCancelledIdsRef.current.has(prevId)) {
+                notifiedCancelledIdsRef.current.add(prevId);
+                const customerName = row.customer_name || 'El cliente';
+                const reference = row.reference ? ` (${row.reference})` : '';
+                notifyNewBooking(
+                  '❌ Servicio cancelado por el cliente',
+                  `${customerName} canceló el servicio${reference}`,
+                  { bookingId: row.id, bookingType: 'immediate' },
+                ).catch(() => {});
+              }
+              continue;
+            }
+            const taken =
+              st === 'ACCEPTED' ||
+              st === 'ARRIVED' ||
+              st === 'STARTED' ||
+              st === 'IN_PROGRESS' ||
+              st === 'TRIP_STARTED' ||
+              Boolean(assignedId);
+            if (taken) {
+              await markNoticeTaken(prevId, parseBookingTakenAtMs(row));
+            }
+          } catch {
+            // ignore per-id
           }
         }
       }
       seenImmediateIdsRef.current = currentIds;
+      immediateServicesRef.current = filtered;
+      curtainSeenAtRef.current = rememberCurtainSightings(
+        [...reservationsRef.current, ...filtered],
+        curtainSeenAtRef.current,
+        Date.now(),
+      );
 
       setImmediateServices(filtered);
       emitAvailableCounts({ immediate: filtered.length });
     } catch (e) {
       console.error('❌ Search immediate services error:', e);
+      immediateServicesRef.current = [];
       setImmediateServices([]);
       emitAvailableCounts({ immediate: 0 });
     } finally {
       setSearchingImmediate(false);
+      setRefreshing(false);
     }
-  }, [driverCoords, rangeKm, activeCarType, emitAvailableCounts]);
+  }, [driverCoords, rangeKm, activeCarType, driverIdCandidates, emitAvailableCounts]);
 
   useEffect(() => {
     fetchReservations();
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(fetchReservations, 30000);
+    // Auto-refresh: si otro conductor ya tomó la reserva, sale de la cortina.
+    const interval = setInterval(fetchReservations, 10000);
     return () => clearInterval(interval);
   }, [fetchReservations]);
 
   /* ── Auto-refresh inmediatos cada 10 segundos (solo con GO activo) ── */
   useEffect(() => {
     if (!driverOnline) {
+      immediateServicesRef.current = [];
       setImmediateServices([]);
       emitAvailableCounts({ immediate: 0 });
       setSearchingImmediate(false);
@@ -902,6 +950,97 @@ const DriverReservationsScreen = ({
     const interval = setInterval(searchImmediateServices, 10000);
     return () => clearInterval(interval);
   }, [driverOnline, searchImmediateServices, emitAvailableCounts]);
+
+  const dropTakenService = useCallback((bookingId: string, immediate: boolean) => {
+    const id = String(bookingId);
+    if (immediate) {
+      const next = immediateServicesRef.current.filter((row) => String(row.id) !== id);
+      immediateServicesRef.current = next;
+      setImmediateServices(next);
+      emitAvailableCounts({ immediate: next.length });
+    } else {
+      const next = reservationsRef.current.filter((row) => String(row.id) !== id);
+      reservationsRef.current = next;
+      lastPendingReservationsRef.current = next;
+      setReservations(next);
+      emitAvailableCounts({ reservation: next.length });
+    }
+  }, [emitAvailableCounts]);
+
+  const bookingStillOpen = useCallback(async (reservation: Reservation): Promise<boolean> => {
+    try {
+      const headers = await getSupabaseAuthHeaders();
+      const isImmediate = reservation.booking_type === 'immediate';
+      const checkUrl =
+        `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(String(reservation.id))}` +
+        `&select=id,status,driver,driver_id&limit=1`;
+      const checkRes = await fetch(checkUrl, { headers });
+      const checkData = checkRes.ok ? await checkRes.json() : [];
+      const row = Array.isArray(checkData) ? checkData[0] : null;
+      if (!row) return false;
+      const status = String(row.status || '').toUpperCase();
+      const assigned = Boolean(String(row.driver || '').trim()) || Boolean(String(row.driver_id || '').trim());
+      if (assigned) return false;
+      return isImmediate ? status === 'NEW' || status === 'PENDING' : status === 'PENDING';
+    } catch {
+      return true;
+    }
+  }, []);
+
+  const announceTakenAndDrop = useCallback((reservation: Reservation) => {
+    const isImmediate = reservation.booking_type === 'immediate';
+    showAlert(
+      'warning',
+      'No disponible',
+      isImmediate
+        ? 'Este servicio ya fue aceptado por otro conductor.'
+        : 'Esta reserva ya fue aceptada por otro conductor.',
+    );
+    dropTakenService(String(reservation.id), isImmediate);
+    if (isImmediate) searchImmediateServices();
+    else fetchReservations();
+  }, [dropTakenService, fetchReservations, searchImmediateServices]);
+
+  const repeatOpenServiceNotices = useCallback(() => {
+    const pending = [
+      ...reservationsRef.current.map((row) => ({ row, type: 'reservation' as const })),
+      ...immediateServicesRef.current.map((row) => ({ row, type: 'immediate' as const })),
+    ];
+    for (const { row, type } of pending) {
+      const id = String(row.id);
+      if (!claimRepeatBookingNotice(id)) continue;
+      const pickup = row.pickup_address || 'punto desconocido';
+      const corpTag = isCorporatePayment(row.payment_mode)
+        ? ' · Empresarial'
+        : isRecommendedPayment(row.payment_mode) ? ' · Recomendado' : '';
+      if (type === 'immediate') {
+        notifyNewBooking(
+          `⚡ Servicio inmediato aún disponible${corpTag}`,
+          `Recogida: ${pickup}`,
+          { bookingId: row.id, bookingType: 'immediate', repeat: true },
+        ).catch(() => {});
+      } else {
+        const when = row.booking_date ? ` · ${formatDate(row.booking_date)}` : '';
+        notifyNewBooking(
+          `📅 Reserva aún disponible${corpTag}`,
+          `Recogida: ${pickup}${when}`,
+          { bookingId: row.id, bookingType: 'reservation', repeat: true },
+        ).catch(() => {});
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    // Revisa seguido; claimRepeatBookingNotice exige que hayan pasado 32 s.
+    const tick = setInterval(repeatOpenServiceNotices, 5000);
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') repeatOpenServiceNotices();
+    });
+    return () => {
+      clearInterval(tick);
+      sub.remove();
+    };
+  }, [repeatOpenServiceNotices]);
 
   const handleAccept = async (reservation: Reservation) => {
     // Primero el gate de registro: con pasos pendientes se abre el modal, antes de cualquier otra alerta.
@@ -1010,29 +1149,7 @@ const DriverReservationsScreen = ({
         : checkData?.[0]?.status === 'PENDING';
 
       if (!checkData || checkData.length === 0 || !isValidStatus) {
-        showAlert('warning', 'No disponible', isImmediate 
-          ? 'Este servicio ya fue aceptado por otro conductor.' 
-          : 'Esta reserva ya fue aceptada por otro conductor.');
-        if (isImmediate) {
-          searchImmediateServices();
-        } else {
-          // Mantener visible 3 min como “tomada” (solo reservas)
-          try {
-            const fullUrl = `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(reservation.id)}&select=*&limit=1`;
-            const fullRes = await fetch(fullUrl, { headers });
-            if (fullRes.ok) {
-              const rows = await fullRes.json();
-              const row = Array.isArray(rows) ? rows[0] : null;
-              if (row) {
-                const ghosts = await upsertTakenReservationGhost(row);
-                setTakenGhosts(ghosts);
-              }
-            }
-          } catch {
-            // ignore
-          }
-          fetchReservations();
-        }
+        announceTakenAndDrop(reservation);
         return;
       }
 
@@ -1132,11 +1249,19 @@ const DriverReservationsScreen = ({
         );
       }
 
+      // Yo lo acepté: no debe quedar en la campana como "Ya la tomó otro".
+      removeServiceNotice(String(reservation.id)).catch(() => {});
+
       // Remove from local list
       if (isImmediate) {
-        setImmediateServices(prev => prev.filter(r => r.id !== reservation.id));
+        const nextImm = immediateServicesRef.current.filter((r) => r.id !== reservation.id);
+        immediateServicesRef.current = nextImm;
+        setImmediateServices(nextImm);
       } else {
-        setReservations(prev => prev.filter(r => r.id !== reservation.id));
+        const nextRes = reservationsRef.current.filter((r) => r.id !== reservation.id);
+        reservationsRef.current = nextRes;
+        lastPendingReservationsRef.current = nextRes;
+        setReservations(nextRes);
       }
 
       // Update persistent notification
@@ -1244,6 +1369,11 @@ const DriverReservationsScreen = ({
   }, [activeTab, immediateServices, reservations]);
 
   const openServiceDetail = useCallback(async (item: any) => {
+    const stillOpen = await bookingStillOpen(item);
+    if (!stillOpen) {
+      announceTakenAndDrop(item);
+      return;
+    }
     setDetailItem(item);
     setDetailRouteCoords([]);
     setDetailEndpoints(null);
@@ -1290,7 +1420,7 @@ const DriverReservationsScreen = ({
     } finally {
       setDetailRouteLoading(false);
     }
-  }, []);
+  }, [announceTakenAndDrop, bookingStillOpen]);
 
   const closeServiceDetail = () => {
     setDetailItem(null);
@@ -1324,7 +1454,6 @@ const DriverReservationsScreen = ({
     const distKm = parseFloat(String(item.distance || 0));
     const durationMin = Number(item.duration || 0);
     const isTaken = !!item.__taken;
-    const msLeft = isTaken ? Math.max(0, Number(item.__expiresAt || 0) - nowTick) : 0;
 
     return (
     <Animatable.View animation="fadeInUp" duration={400} delay={index * 40} useNativeDriver>
@@ -1374,7 +1503,7 @@ const DriverReservationsScreen = ({
               <View style={s.takenBanner}>
                 <Ionicons name="lock-closed" size={12} color="#FF8A80" />
                 <Text style={s.takenBannerTxt} numberOfLines={1}>
-                  Ya la tomó otro conductor · {formatCountdown(msLeft)}
+                  Ya la tomó otro conductor
                 </Text>
               </View>
             ) : (
@@ -1446,27 +1575,18 @@ const DriverReservationsScreen = ({
 
   const allListData =
     activeTab === 'reservations'
-      ? [
-          ...reservations.map((r) => ({ ...r, __taken: false as const, __expiresAt: 0 })),
-          ...takenGhosts
-            .filter((g) => {
-              if (g.expiresAt <= nowTick) return false;
-              const bt = String((g.booking as any)?.booking_type || '').toLowerCase();
-              // Solo reservas permanecen 3 min; inmediatos no entran aquí
-              return !bt || bt.includes('reserv');
-            })
-            .map((g) => ({
-              ...(g.booking as any),
-              __taken: true as const,
-              __expiresAt: g.expiresAt,
-            })),
-        ]
+      ? reservations
       : activeTab === 'immediate'
         ? immediateServices
         : [];
-  const listData = ownRequestIds.size
+  const visibleList = ownRequestIds.size
     ? allListData.filter((r: any) => !ownRequestIds.has(String(r.id)))
     : allListData;
+  const listData = orderCurtainServices(visibleList, {
+    now: Date.now(),
+    bumpAt: curtainBumpAt,
+    firstSeenAt: curtainSeenAtRef.current,
+  });
 
   const headerTitle =
     activeTab === 'reservations'
@@ -1517,11 +1637,8 @@ const DriverReservationsScreen = ({
             style={s.refreshBtn}
             onPress={() => {
               setRefreshing(true);
-              if (activeTab === 'reservations') {
-                fetchReservations();
-              } else {
-                searchImmediateServices();
-              }
+              fetchReservations();
+              if (driverOnline) searchImmediateServices();
             }}
             activeOpacity={0.75}
           >
@@ -1689,11 +1806,8 @@ const DriverReservationsScreen = ({
               refreshing={refreshing}
               onRefresh={() => {
                 setRefreshing(true);
-                if (activeTab === 'reservations') {
-                  fetchReservations();
-                } else {
-                  searchImmediateServices();
-                }
+                fetchReservations();
+                if (driverOnline) searchImmediateServices();
               }}
               tintColor="#00E5FF"
               colors={['#00E5FF']}

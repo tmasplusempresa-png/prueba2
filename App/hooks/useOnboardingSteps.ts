@@ -35,11 +35,13 @@ export type OnboardingState = {
   refresh: () => Promise<void>;
 };
 
+const RETRY_MS = 2500;
+
 /**
  * Pasos de registro pendientes según el tipo de usuario. Lee `users` (y `cars`
  * para el vehículo, la misma vista que usa CarsEditScreen) con el token del
- * usuario; si la consulta falla, cae al perfil de Redux y no marca pendiente
- * el vehículo. Refresca al enfocar la pantalla y al volver a primer plano.
+ * usuario. El modal no decide hasta que la consulta remota de documentos
+ * responde OK: así no reaparece pidiendo datos que ya están cargados.
  */
 export function useOnboardingSteps(): OnboardingState {
   const user = useSelector((s: RootState) => (s as any).auth?.user as any);
@@ -52,14 +54,26 @@ export function useOnboardingSteps(): OnboardingState {
   const [vehicleCount, setVehicleCount] = useState<number | null>(null);
   const [daviplataOk, setDaviplataOk] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
+  const [remoteReady, setRemoteReady] = useState(false);
   const reqSeq = useRef(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
+    if (retryTimer.current) {
+      clearTimeout(retryTimer.current);
+      retryTimer.current = null;
+    }
+
+    // Perfil aún no llegó: seguir esperando. No marcar cargado con tipo vacío.
     if ((userType !== 'driver' && userType !== 'customer') || !lookupId) {
-      setLoading(false);
+      setRemoteReady(false);
+      setLoading(true);
       return;
     }
+
     const seq = ++reqSeq.current;
+    setLoading(true);
+    let ok = false;
     try {
       const session = await getSafeSession();
       if (!session?.access_token) return;
@@ -76,7 +90,8 @@ export function useOnboardingSteps(): OnboardingState {
       const rows = await r.json();
       const row = Array.isArray(rows) ? rows[0] : null;
       if (seq !== reqSeq.current) return;
-      if (row) setRemote(row);
+      if (!row) return;
+      setRemote(row);
 
       if (userType === 'driver' && row?.id) {
         const c = await fetch(
@@ -96,12 +111,33 @@ export function useOnboardingSteps(): OnboardingState {
           if (seq === reqSeq.current) setDaviplataOk(null);
         }
       }
+
+      if (seq !== reqSeq.current) return;
+      ok = true;
+      setRemoteReady(true);
     } catch (e) {
       console.warn('[useOnboardingSteps] refresh falló:', e);
     } finally {
-      if (seq === reqSeq.current) setLoading(false);
+      if (seq !== reqSeq.current) return;
+      if (ok) {
+        setLoading(false);
+        return;
+      }
+      // Consulta no OK: no decidir el modal con datos incompletos. Reintentar.
+      setRemoteReady(false);
+      setLoading(true);
+      retryTimer.current = setTimeout(() => {
+        retryTimer.current = null;
+        refresh();
+      }, RETRY_MS);
     }
   }, [userType, lookupId]);
+
+  useEffect(() => {
+    return () => {
+      if (retryTimer.current) clearTimeout(retryTimer.current);
+    };
+  }, []);
 
   // Al enfocar la pantalla (incluye volver de ImageGallery / Docs / CarsEdit).
   useFocusEffect(
@@ -118,15 +154,16 @@ export function useOnboardingSteps(): OnboardingState {
     return () => sub.remove();
   }, [refresh]);
 
+  const ready = remoteReady && !loading;
   const steps = useMemo(
-    () => buildOnboardingSteps(userType, mergeProfiles(remote, profile), vehicleCount, daviplataOk),
-    [userType, remote, profile, vehicleCount, daviplataOk],
+    () => (ready ? buildOnboardingSteps(userType, mergeProfiles(remote, profile), vehicleCount, daviplataOk) : []),
+    [ready, userType, remote, profile, vehicleCount, daviplataOk],
   );
   const pending = steps.filter((s) => !s.done).length;
 
   useEffect(() => {
-    setOnboardingSnapshot({ userType, pending, loaded: !loading });
-  }, [userType, pending, loading]);
+    setOnboardingSnapshot({ userType, pending, loaded: ready });
+  }, [userType, pending, ready]);
 
-  return { userType, steps, pending, total: steps.length, loading, refresh };
+  return { userType, steps, pending, total: steps.length, loading: !ready, refresh };
 }

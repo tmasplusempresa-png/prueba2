@@ -23,6 +23,8 @@ export const setupNotificationHandler = async () => {
     Notifications.setNotificationHandler({
       handleNotification: async (notification) => foregroundNotificationBehavior(notification) as any,
     });
+    const { ensureChatNotificationChannel } = await import('@/common/services/chatNotificationService');
+    await ensureChatNotificationChannel();
   } catch (e) {
     console.warn('setupNotificationHandler: expo-notifications not available', e);
   }

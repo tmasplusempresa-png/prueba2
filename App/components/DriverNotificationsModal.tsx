@@ -13,16 +13,21 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 import { FIXED_TEXT_PROPS } from '@/common/utils/typography';
 import { SUPABASE_URL, getSupabaseAuthHeaders } from '@/config/SupabaseConfig';
 import {
   listServiceNotices,
   markNoticeTaken,
+  removeServiceNotice,
   upsertTakenReservationGhost,
   formatCountdown,
+  parseBookingTakenAtMs,
   type ServiceNotice,
 } from '@/common/services/driverServiceNotices';
 import { isCorporatePayment, isRecommendedPayment } from '@/common/utils/paymentMode';
+import { collectDriverIdCandidates } from '@/common/utils/driverIds';
+import { RootState } from '@/common/store';
 
 const ACCENT = '#00E5FF';
 const GREEN = '#00E676';
@@ -52,6 +57,12 @@ const DriverNotificationsModal: React.FC<Props> = ({
   onOpenBookingDetail,
 }) => {
   const insets = useSafeAreaInsets();
+  const user = useSelector((s: RootState) => s.auth.user) as any;
+  const profile = useSelector((s: RootState) => s.auth.profile) as any;
+  const myDriverIds = useMemo(
+    () => new Set(collectDriverIdCandidates(user, profile)),
+    [user, profile],
+  );
   const [tab, setTab] = useState<TabKey>('services');
   const [loading, setLoading] = useState(false);
   const [notices, setNotices] = useState<EnrichedNotice[]>([]);
@@ -114,16 +125,24 @@ const DriverNotificationsModal: React.FC<Props> = ({
             liveBooking = row || liveBooking;
             if (row) {
               const st = String(row.status || '').toUpperCase();
-              const hasDriver = Boolean(String(row.driver || row.driver_id || '').trim());
+              const assignedId = String(row.driver || row.driver_id || '').trim();
+              const hasDriver = Boolean(assignedId);
+              // Si yo lo acepté, no debe aparecer como "Ya la tomó otro".
+              if (hasDriver && myDriverIds.has(assignedId)) {
+                await removeServiceNotice(n.bookingId);
+                continue;
+              }
               const open =
                 (st === 'NEW' || st === 'PENDING') && !hasDriver;
               available = open;
               if (!open) {
-                // Ambos (reserva e inmediato) permanecen 3 min en notificaciones.
-                // markNoticeTaken NO reinicia el contador si ya existía.
-                const marked = await markNoticeTaken(n.bookingId);
-                takenExpiresAt = marked?.takenExpiresAt ?? takenExpiresAt;
-                // Solo reservas: fantasma en tab Reservas
+                // Contador anclado al momento de aceptación (updated_at), no al abrir la campana.
+                const marked = await markNoticeTaken(
+                  n.bookingId,
+                  parseBookingTakenAtMs(row),
+                );
+                if (!marked) continue;
+                takenExpiresAt = marked.takenExpiresAt ?? takenExpiresAt;
                 if (n.bookingType === 'reservation') {
                   await upsertTakenReservationGhost(row);
                 }
@@ -131,13 +150,13 @@ const DriverNotificationsModal: React.FC<Props> = ({
             } else {
               available = false;
               const marked = await markNoticeTaken(n.bookingId);
-              takenExpiresAt = marked?.takenExpiresAt ?? takenExpiresAt;
+              if (!marked) continue;
+              takenExpiresAt = marked.takenExpiresAt ?? takenExpiresAt;
             }
           }
         } catch {
           available = null;
         }
-        // Si el TTL ya venció, no mostrar
         if (takenExpiresAt && takenExpiresAt <= Date.now()) continue;
         enriched.push({ ...n, available, liveBooking, takenExpiresAt });
       }
@@ -145,7 +164,7 @@ const DriverNotificationsModal: React.FC<Props> = ({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [myDriverIds]);
 
   useEffect(() => {
     if (!visible) return;
@@ -154,7 +173,7 @@ const DriverNotificationsModal: React.FC<Props> = ({
     const t = setInterval(() => {
       const now = Date.now();
       setNowTick(now);
-      // Quitar del listado las que ya cumplieron 3 min
+      // Quitar del listado las que ya cumplieron 2 min
       setNotices((prev) => prev.filter((n) => !n.takenExpiresAt || n.takenExpiresAt > now));
     }, 1000);
     return () => clearInterval(t);

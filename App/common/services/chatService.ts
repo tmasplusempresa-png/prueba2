@@ -12,6 +12,7 @@
 // ============================================================================
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SUPABASE_URL, getSupabaseAuthHeaders } from '@/config/SupabaseConfig';
+import { notifyChatMessageSent } from '@/common/services/chatNotificationService';
 
 export type ChatRole = 'driver' | 'customer';
 /** 'admin': mensaje del soporte T+Plus escrito desde la web; la app solo lo muestra. */
@@ -133,7 +134,9 @@ export const sendMessage = async (
 
     const data = await res.json();
     const row = Array.isArray(data) ? data[0] : data;
-    return row ? mapRow(row) : null;
+    const saved = row ? mapRow(row) : null;
+    if (saved) void notifyChatMessageSent(saved, senderRole);
+    return saved;
   } catch (error) {
     console.warn('chatService.sendMessage exception:', error);
     return null;
