@@ -21,7 +21,9 @@ export {
   truncateChatBody,
 } from '@/common/utils/chatNotificationCopy';
 
-export const CHAT_CHANNEL_ID = 'chat-messages-v2';
+// v3: Android no cambia el sonido de un canal ya creado; hay que crear uno nuevo
+// para que suene sound-ms.mp3 en vez del default del canal anterior.
+export const CHAT_CHANNEL_ID = 'chat-messages-v3';
 export const CHAT_SOUND = 'sound-ms.mp3';
 export const CHAT_PUSH_TYPE = 'chat-message';
 
@@ -89,7 +91,8 @@ export async function presentLocalChatNotification(
         messageId: msg.id,
         role: recipientRole,
       },
-      sound: Platform.OS === 'ios' ? CHAT_SOUND : true,
+      // iOS usa el nombre del archivo; Android toma el sonido del channelId.
+      sound: CHAT_SOUND,
       ...(Platform.OS === 'android' ? { channelId: CHAT_CHANNEL_ID } : {}),
     },
     trigger: null,

@@ -47,7 +47,12 @@ import { API_KEY } from '@/config/AppConfig';
 import { GOOGLE_MAPS_DARK_STYLE } from '@/config/googleMapsDarkStyle';
 import { useActiveTripBanner } from '@/hooks/useActiveTripBanner';
 import { ActiveTripBannerCard } from '@/components/ActiveTripFloatingBanner';
-import { recordServiceNotice } from '@/common/services/driverServiceNotices';
+import {
+  recordServiceNotice,
+  removeServiceNotice,
+  markNoticeTaken,
+  parseBookingTakenAtMs,
+} from '@/common/services/driverServiceNotices';
 
 const IMMEDIATE_RANGE_KM = 3;
 const ROUTE_LINE_BLUE = '#00E5FF';
@@ -649,6 +654,42 @@ const DriverReservationsScreen = ({
         }).catch(() => {});
       }
 
+      // Reservas que salieron del PENDING: si otro las tomó, anclar TTL ya (no al abrir campana).
+      const prevRes = lastPendingReservationsRef.current;
+      const myIds = new Set(driverIdCandidates);
+      for (const prev of prevRes) {
+        const prevId = String(prev.id);
+        if (currentIds.has(prevId)) continue;
+        try {
+          const detailUrl =
+            `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(prevId)}` +
+            `&select=id,status,driver,driver_id,updated_at,booking_type&limit=1`;
+          const dRes = await fetch(detailUrl, { headers });
+          if (!dRes.ok) continue;
+          const rows = await dRes.json();
+          const row = Array.isArray(rows) ? rows[0] : null;
+          if (!row) continue;
+          const assignedId = String(row.driver || row.driver_id || '').trim();
+          if (assignedId && myIds.has(assignedId)) {
+            await removeServiceNotice(prevId);
+            continue;
+          }
+          const st = String(row.status || '').toUpperCase();
+          const taken =
+            st === 'ACCEPTED' ||
+            st === 'ARRIVED' ||
+            st === 'STARTED' ||
+            st === 'IN_PROGRESS' ||
+            st === 'TRIP_STARTED' ||
+            Boolean(assignedId);
+          if (taken) {
+            await markNoticeTaken(prevId, parseBookingTakenAtMs(row));
+          }
+        } catch {
+          // ignore
+        }
+      }
+
       lastPendingReservationsRef.current = list;
       seenReservationIdsRef.current = currentIds;
       reservationsRef.current = list;
@@ -665,7 +706,7 @@ const DriverReservationsScreen = ({
       setLoading(false);
       setRefreshing(false);
     }
-  }, [activeCarType, emitAvailableCounts]);
+  }, [activeCarType, driverIdCandidates, emitAvailableCounts]);
 
   useEffect(() => {
     const bump = setInterval(() => setCurtainBumpAt(Date.now()), CURTAIN_BUMP_MS);
@@ -820,25 +861,51 @@ const DriverReservationsScreen = ({
         }).catch(() => {});
       }
 
-      // Detectar servicios que desaparecieron porque el cliente canceló
+      // Servicios que salieron del PENDING: cancelados o tomados por otro (anclar TTL ya).
       if (previous) {
+        const myIds = new Set(driverIdCandidates);
         for (const prevId of previous) {
-          if (!currentIds.has(prevId) && !notifiedCancelledIdsRef.current.has(prevId)) {
-            const disappeared = allData.find((b: any) => String(b.id) === prevId);
-            if (
-              disappeared &&
-              String(disappeared.status || '').toUpperCase() === 'CANCELLED' &&
-              disappeared.cancelled_by === 'customer'
-            ) {
-              notifiedCancelledIdsRef.current.add(prevId);
-              const customerName = disappeared.customer_name || 'El cliente';
-              const reference = disappeared.reference ? ` (${disappeared.reference})` : '';
-              notifyNewBooking(
-                '❌ Servicio cancelado por el cliente',
-                `${customerName} canceló el servicio${reference}`,
-                { bookingId: disappeared.id, bookingType: 'immediate' },
-              ).catch(() => {});
+          if (currentIds.has(prevId)) continue;
+          try {
+            const detailUrl =
+              `${SUPABASE_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(prevId)}` +
+              `&select=id,status,driver,driver_id,customer_name,reference,cancelled_by,updated_at&limit=1`;
+            const dRes = await fetch(detailUrl, { headers });
+            if (!dRes.ok) continue;
+            const rows = await dRes.json();
+            const row = Array.isArray(rows) ? rows[0] : null;
+            if (!row) continue;
+            const st = String(row.status || '').toUpperCase();
+            const assignedId = String(row.driver || row.driver_id || '').trim();
+            if (assignedId && myIds.has(assignedId)) {
+              await removeServiceNotice(prevId);
+              continue;
             }
+            if (st === 'CANCELLED' && row.cancelled_by === 'customer') {
+              if (!notifiedCancelledIdsRef.current.has(prevId)) {
+                notifiedCancelledIdsRef.current.add(prevId);
+                const customerName = row.customer_name || 'El cliente';
+                const reference = row.reference ? ` (${row.reference})` : '';
+                notifyNewBooking(
+                  '❌ Servicio cancelado por el cliente',
+                  `${customerName} canceló el servicio${reference}`,
+                  { bookingId: row.id, bookingType: 'immediate' },
+                ).catch(() => {});
+              }
+              continue;
+            }
+            const taken =
+              st === 'ACCEPTED' ||
+              st === 'ARRIVED' ||
+              st === 'STARTED' ||
+              st === 'IN_PROGRESS' ||
+              st === 'TRIP_STARTED' ||
+              Boolean(assignedId);
+            if (taken) {
+              await markNoticeTaken(prevId, parseBookingTakenAtMs(row));
+            }
+          } catch {
+            // ignore per-id
           }
         }
       }
@@ -861,7 +928,7 @@ const DriverReservationsScreen = ({
       setSearchingImmediate(false);
       setRefreshing(false);
     }
-  }, [driverCoords, rangeKm, activeCarType, emitAvailableCounts]);
+  }, [driverCoords, rangeKm, activeCarType, driverIdCandidates, emitAvailableCounts]);
 
   useEffect(() => {
     fetchReservations();
@@ -1182,11 +1249,19 @@ const DriverReservationsScreen = ({
         );
       }
 
+      // Yo lo acepté: no debe quedar en la campana como "Ya la tomó otro".
+      removeServiceNotice(String(reservation.id)).catch(() => {});
+
       // Remove from local list
       if (isImmediate) {
-        setImmediateServices(prev => prev.filter(r => r.id !== reservation.id));
+        const nextImm = immediateServicesRef.current.filter((r) => r.id !== reservation.id);
+        immediateServicesRef.current = nextImm;
+        setImmediateServices(nextImm);
       } else {
-        setReservations(prev => prev.filter(r => r.id !== reservation.id));
+        const nextRes = reservationsRef.current.filter((r) => r.id !== reservation.id);
+        reservationsRef.current = nextRes;
+        lastPendingReservationsRef.current = nextRes;
+        setReservations(nextRes);
       }
 
       // Update persistent notification
