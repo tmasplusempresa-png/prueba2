@@ -118,12 +118,11 @@ const bearingDeg = (
   return normalizeDeg((Math.atan2(y, x) * 180) / Math.PI);
 };
 
-/** Puntas inicio/fin: escala con zoom, tope bajo para no tapar calles. */
+/** Puntas inicio/fin: tamaño estable en pantalla (no crece al alejar). */
 const tipRadiusForZoom = (zoom: number) => {
-  const levelsOut = Math.max(0, TIP_BASE_ZOOM - zoom);
-  const levelsIn = Math.max(0, zoom - TIP_BASE_ZOOM);
-  const scaled = 7 * Math.pow(1.28, levelsOut) / Math.pow(1.55, levelsIn);
-  return Math.min(Math.max(scaled, 2), 14);
+  // Ligero ajuste cerca/lejos; tope bajo para overview.
+  const scaled = 7 * Math.pow(1.06, zoom - TIP_BASE_ZOOM);
+  return Math.min(Math.max(scaled, 5), 9);
 };
 
 const { width, height } = Dimensions.get('window');

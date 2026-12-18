@@ -5537,7 +5537,7 @@ index 0000000..48d0ef5
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/arm64-v8a/compile_commands.json.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/arm64-v8a/configure_fingerprint.bin b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/arm64-v8a/configure_fingerprint.bin
 new file mode 100644
-index 0000000..a208b5f
+index 0000000..c9aec37
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/arm64-v8a/configure_fingerprint.bin
 @@ -0,0 +1,36 @@
@@ -5545,38 +5545,38 @@ index 0000000..a208b5f
 +y
 +wC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\additional_project_files.txtC
 +A
-+?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	ì¶œ¥®4 ˆò—Ø®4x
++?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	ÉÃ˚µ®4 ˆò—Ø®4x
 +v
-+tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\android_gradle_build.json	ì¶œ¥®4ê ˙ò—Ø®4}
++tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\android_gradle_build.json	ÉÃ˚µ®4ê ˙ò—Ø®4}
 +{
-+yC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\android_gradle_build_mini.json	ì¶œ¥®4æ îô—Ø®4j
++yC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\android_gradle_build_mini.json	ÉÃ˚µ®4æ îô—Ø®4j
 +h
-+fC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\build.ninja	ì¶œ¥®4œâ ¯ì—Ø®4n
++fC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\build.ninja	ÉÃ˚µ®4œâ ¯ì—Ø®4n
 +l
-+jC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\build.ninja.txt	ì¶œ¥®4s
++jC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\build.ninja.txt	ÉÃ˚µ®4s
 +q
-+oC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\build_file_index.txt	ì¶œ¥®4˝ óô—Ø®4t
++oC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\build_file_index.txt	ÉÃ˚µ®4˝ óô—Ø®4t
 +r
-+pC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\compile_commands.json	ì¶œ¥®4∂ Ìì—Ø®4x
++pC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\compile_commands.json	ÉÃ˚µ®4∂ Ìì—Ø®4x
 +v
-+tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\compile_commands.json.bin	ì¶œ¥®4	Í Ìì—Ø®4~
++tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\compile_commands.json.bin	ÉÃ˚µ®4	Í Ìì—Ø®4~
 +|
-+zC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\metadata_generation_command.txt	ì¶œ¥®4
++zC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\metadata_generation_command.txt	ÉÃ˚µ®4
 +˛	 ñô—Ø®4q
 +o
-+mC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\prefab_config.json	ì¶œ¥®4· ñô—Ø®4v
++mC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\prefab_config.json	ÉÃ˚µ®4· ñô—Ø®4v
 +t
-+rC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\symbol_folder_index.txt	ì¶œ¥®4q óô—Ø®4¥
++rC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\arm64-v8a\symbol_folder_index.txt	ÉÃ˚µ®4q óô—Ø®4¥
 +±
-+ÆC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\ReactAndroid\ReactAndroidConfig.cmake	ì¶œ¥®4Á ˜∂–Ø®4ª
++ÆC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\ReactAndroid\ReactAndroidConfig.cmake	ÉÃ˚µ®4Á ˜∂–Ø®4ª
 +∏
-+µC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	ì¶œ¥®4∂ ¸∂–Ø®4¶
++µC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	ÉÃ˚µ®4∂ ¸∂–Ø®4¶
 +£
-+†C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\fbjni\fbjniConfig.cmake	ì¶œ¥®4Ç Ë∂–Ø®4≠
++†C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\fbjni\fbjniConfig.cmake	ÉÃ˚µ®4Ç Ë∂–Ø®4≠
 +™
-+ßC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\fbjni\fbjniConfigVersion.cmake	ì¶œ¥®4∂ Ï∂–Ø®4O
++ßC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\arm64-v8a\prefab\lib\aarch64-linux-android\cmake\fbjni\fbjniConfigVersion.cmake	ÉÃ˚µ®4∂ Ï∂–Ø®4O
 +M
-+KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	ì¶œ¥®4€ ˚óëØ®4
++KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	ÉÃ˚µ®4€ ˚óëØ®4
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/arm64-v8a/metadata_generation_command.txt b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/arm64-v8a/metadata_generation_command.txt
 new file mode 100644
@@ -11171,7 +11171,7 @@ index 0000000..de30aad
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/armeabi-v7a/compile_commands.json.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/armeabi-v7a/configure_fingerprint.bin b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/armeabi-v7a/configure_fingerprint.bin
 new file mode 100644
-index 0000000..01887ff
+index 0000000..c8d119d
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/armeabi-v7a/configure_fingerprint.bin
 @@ -0,0 +1,37 @@
@@ -11179,39 +11179,39 @@ index 0000000..01887ff
 +{
 +yC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\additional_project_files.txtC
 +A
-+?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	‡ßœ¥®4 Á‚”Ø®4z
++?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	¿Õ˚µ®4 Á‚”Ø®4z
 +x
-+vC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\android_gradle_build.json	‡ßœ¥®4¶ ˙‚”Ø®4
++vC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\android_gradle_build.json	¿Õ˚µ®4¶ ˙‚”Ø®4
 +}
-+{C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\android_gradle_build_mini.json	‡ßœ¥®4‘ ï„”Ø®4l
++{C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\android_gradle_build_mini.json	¿Õ˚µ®4‘ ï„”Ø®4l
 +j
-+hC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\build.ninja	‡ßœ¥®4Ãä ÷‡”Ø®4p
++hC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\build.ninja	¿Õ˚µ®4Ãä ÷‡”Ø®4p
 +n
-+lC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\build.ninja.txt	‡ßœ¥®4u
++lC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\build.ninja.txt	¿Õ˚µ®4u
 +s
-+qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\build_file_index.txt	‡ßœ¥®4Ö ö„”Ø®4v
++qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\build_file_index.txt	¿Õ˚µ®4Ö ö„”Ø®4v
 +t
-+rC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\compile_commands.json	‡ßœ¥®4Ï ”‡”Ø®4z
++rC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\compile_commands.json	¿Õ˚µ®4Ï ”‡”Ø®4z
 +x
-+vC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\compile_commands.json.bin	‡ßœ¥®4	ì ”‡”Ø®4Ä
++vC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\compile_commands.json.bin	¿Õ˚µ®4	ì ”‡”Ø®4Ä
 +~
-+|C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\metadata_generation_command.txt	‡ßœ¥®4
++|C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\metadata_generation_command.txt	¿Õ˚µ®4
 +ä
 + ñ„”Ø®4s
 +q
-+oC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\prefab_config.json	‡ßœ¥®4· ó„”Ø®4x
++oC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\prefab_config.json	¿Õ˚µ®4· ó„”Ø®4x
 +v
-+tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\symbol_folder_index.txt	‡ßœ¥®4s ò„”Ø®4∂
++tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\armeabi-v7a\symbol_folder_index.txt	¿Õ˚µ®4s ò„”Ø®4∂
 +≥
-+∞C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\ReactAndroid\ReactAndroidConfig.cmake	‡ßœ¥®4Ì çµ”Ø®4Ω
++∞C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\ReactAndroid\ReactAndroidConfig.cmake	¿Õ˚µ®4Ì çµ”Ø®4Ω
 +∫
-+∑C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	‡ßœ¥®4∂ èµ”Ø®4®
++∑C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	¿Õ˚µ®4∂ èµ”Ø®4®
 +•
-+¢C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\fbjni\fbjniConfig.cmake	‡ßœ¥®4Ñ äµ”Ø®4Ø
++¢C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\fbjni\fbjniConfig.cmake	¿Õ˚µ®4Ñ äµ”Ø®4Ø
 +¨
-+©C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\fbjni\fbjniConfigVersion.cmake	‡ßœ¥®4∂ ãµ”Ø®4O
++©C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\armeabi-v7a\prefab\lib\arm-linux-androideabi\cmake\fbjni\fbjniConfigVersion.cmake	¿Õ˚µ®4∂ ãµ”Ø®4O
 +M
-+KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	‡ßœ¥®4€ ˚óëØ®4
++KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	¿Õ˚µ®4€ ˚óëØ®4
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/armeabi-v7a/metadata_generation_command.txt b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/armeabi-v7a/metadata_generation_command.txt
 new file mode 100644
@@ -17150,7 +17150,7 @@ index 0000000..d876805
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86/compile_commands.json.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86/configure_fingerprint.bin b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86/configure_fingerprint.bin
 new file mode 100644
-index 0000000..a361fae
+index 0000000..8accfe3
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86/configure_fingerprint.bin
 @@ -0,0 +1,36 @@
@@ -17158,38 +17158,38 @@ index 0000000..a361fae
 +®
 +•C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\ReactAndroid\ReactAndroidConfig.cmakeC
 +A
-+?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	á©œ¥®4’ ’’’Ø®4≤
++?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	ÿŒ˚µ®4’ ’’’Ø®4≤
 +Ø
-+¨C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	á©œ¥®4∂ ÷’’Ø®4ù
++¨C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	ÿŒ˚µ®4∂ ÷’’Ø®4ù
 +ö
-+óC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\fbjni\fbjniConfig.cmake	á©œ¥®4¸ “’’Ø®4§
++óC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\fbjni\fbjniConfig.cmake	ÿŒ˚µ®4¸ “’’Ø®4§
 +°
-+ûC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\fbjni\fbjniConfigVersion.cmake	á©œ¥®4∂ ”’’Ø®4u
++ûC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86\prefab\lib\i686-linux-android\cmake\fbjni\fbjniConfigVersion.cmake	ÿŒ˚µ®4∂ ”’’Ø®4u
 +s
-+qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\additional_project_files.txt	á©œ¥®4 ˜“÷Ø®4r
++qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\additional_project_files.txt	ÿŒ˚µ®4 ˜“÷Ø®4r
 +p
-+nC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\android_gradle_build.json	á©œ¥®4¬ ˘“÷Ø®4w
++nC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\android_gradle_build.json	ÿŒ˚µ®4¬ ˘“÷Ø®4w
 +u
-+sC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\android_gradle_build_mini.json	á©œ¥®4 ï”÷Ø®4d
++sC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\android_gradle_build_mini.json	ÿŒ˚µ®4 ï”÷Ø®4d
 +b
-+`C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\build.ninja	á©œ¥®4	èà ’À÷Ø®4h
++`C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\build.ninja	ÿŒ˚µ®4	èà ’À÷Ø®4h
 +f
-+dC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\build.ninja.txt	á©œ¥®4
++dC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\build.ninja.txt	ÿŒ˚µ®4
 +m
 +k
-+iC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\build_file_index.txt	á©œ¥®4Ÿ ö”÷Ø®4n
++iC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\build_file_index.txt	ÿŒ˚µ®4Ÿ ö”÷Ø®4n
 +l
-+jC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\compile_commands.json	á©œ¥®4§ “À÷Ø®4r
++jC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\compile_commands.json	ÿŒ˚µ®4§ “À÷Ø®4r
 +p
-+nC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\compile_commands.json.bin	á©œ¥®4· “À÷Ø®4x
++nC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\compile_commands.json.bin	ÿŒ˚µ®4· “À÷Ø®4x
 +v
-+tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\metadata_generation_command.txt	á©œ¥®4⁄	 ñ”÷Ø®4k
++tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\metadata_generation_command.txt	ÿŒ˚µ®4⁄	 ñ”÷Ø®4k
 +i
-+gC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\prefab_config.json	á©œ¥®4· ó”÷Ø®4p
++gC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\prefab_config.json	ÿŒ˚µ®4· ó”÷Ø®4p
 +n
-+lC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\symbol_folder_index.txt	á©œ¥®4k ô”÷Ø®4O
++lC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86\symbol_folder_index.txt	ÿŒ˚µ®4k ô”÷Ø®4O
 +M
-+KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	á©œ¥®4€ ˚óëØ®4
++KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	ÿŒ˚µ®4€ ˚óëØ®4
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86/metadata_generation_command.txt b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86/metadata_generation_command.txt
 new file mode 100644
@@ -22774,7 +22774,7 @@ index 0000000..0ab5d54
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86_64/compile_commands.json.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86_64/configure_fingerprint.bin b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86_64/configure_fingerprint.bin
 new file mode 100644
-index 0000000..689744a
+index 0000000..1afac0a
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86_64/configure_fingerprint.bin
 @@ -0,0 +1,36 @@
@@ -22782,38 +22782,38 @@ index 0000000..689744a
 +≠
 +™C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\ReactAndroid\ReactAndroidConfig.cmakeC
 +A
-+?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	°™œ¥®4ﬁ ì˛⁄Ø®4∑
++?com.android.build.gradle.internal.cxx.io.EncodedFileFingerPrint	ﬂœ˚µ®4ﬁ ì˛⁄Ø®4∑
 +¥
-+±C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	°™œ¥®4∂ î˛⁄Ø®4¢
++±C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\ReactAndroid\ReactAndroidConfigVersion.cmake	ﬂœ˚µ®4∂ î˛⁄Ø®4¢
 +ü
-+úC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\fbjni\fbjniConfig.cmake	°™œ¥®4ˇ ë˛⁄Ø®4©
++úC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\fbjni\fbjniConfig.cmake	ﬂœ˚µ®4ˇ ë˛⁄Ø®4©
 +¶
-+£C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\fbjni\fbjniConfigVersion.cmake	°™œ¥®4∂ í˛⁄Ø®4x
++£C:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\prefab\x86_64\prefab\lib\x86_64-linux-android\cmake\fbjni\fbjniConfigVersion.cmake	ﬂœ˚µ®4∂ í˛⁄Ø®4x
 +v
-+tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\additional_project_files.txt	°™œ¥®4 ˇÙ€Ø®4u
++tC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\additional_project_files.txt	ﬂœ˚µ®4 ˇÙ€Ø®4u
 +s
-+qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\android_gradle_build.json	°™œ¥®4Î Éı€Ø®4z
++qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\android_gradle_build.json	ﬂœ˚µ®4Î Éı€Ø®4z
 +x
-+vC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\android_gradle_build_mini.json	°™œ¥®4ô •ı€Ø®4g
++vC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\android_gradle_build_mini.json	ﬂœ˚µ®4ô •ı€Ø®4g
 +e
-+cC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\build.ninja	°™œ¥®4	Ûà ÜÒ€Ø®4k
++cC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\build.ninja	ﬂœ˚µ®4	Ûà ÜÒ€Ø®4k
 +i
-+gC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\build.ninja.txt	°™œ¥®4
++gC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\build.ninja.txt	ﬂœ˚µ®4
 +p
 +n
-+lC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\build_file_index.txt	°™œ¥®4Ì ßı€Ø®4q
++lC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\build_file_index.txt	ﬂœ˚µ®4Ì ßı€Ø®4q
 +o
-+mC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\compile_commands.json	°™œ¥®4Æ ÑÒ€Ø®4u
++mC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\compile_commands.json	ﬂœ˚µ®4Æ ÑÒ€Ø®4u
 +s
-+qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\compile_commands.json.bin	°™œ¥®4Ê ÑÒ€Ø®4{
++qC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\compile_commands.json.bin	ﬂœ˚µ®4Ê ÑÒ€Ø®4{
 +y
-+wC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\metadata_generation_command.txt	°™œ¥®4Ï	 ¶ı€Ø®4n
++wC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\metadata_generation_command.txt	ﬂœ˚µ®4Ï	 ¶ı€Ø®4n
 +l
-+jC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\prefab_config.json	°™œ¥®4· ¶ı€Ø®4s
++jC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\prefab_config.json	ﬂœ˚µ®4· ¶ı€Ø®4s
 +q
-+oC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\symbol_folder_index.txt	°™œ¥®4n ßı€Ø®4O
++oC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\.cxx\Debug\3d2s5s5o\x86_64\symbol_folder_index.txt	ﬂœ˚µ®4n ßı€Ø®4O
 +M
-+KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	°™œ¥®4€ ˚óëØ®4
++KC:\TmasPlusApp\App\node_modules\@rnmapbox\navigation\android\CMakeLists.txt	ﬂœ˚µ®4€ ˚óëØ®4
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86_64/metadata_generation_command.txt b/node_modules/@rnmapbox/navigation/android/.cxx/Debug/3d2s5s5o/x86_64/metadata_generation_command.txt
 new file mode 100644
@@ -22941,6 +22941,17 @@ index 0000000..8ac7712
 +}
 +]
 \ No newline at end of file
+diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/174674647424579f5f6d57bd085de76b/results.bin b/node_modules/@rnmapbox/navigation/android/build/.transforms/174674647424579f5f6d57bd085de76b/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/.transforms/174674647424579f5f6d57bd085de76b/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/174674647424579f5f6d57bd085de76b/transformed/classes/classes_dex/classes.dex b/node_modules/@rnmapbox/navigation/android/build/.transforms/174674647424579f5f6d57bd085de76b/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..9578bf8
+Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/.transforms/174674647424579f5f6d57bd085de76b/transformed/classes/classes_dex/classes.dex differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/45d4d138cf88d99aa733278eb22305fd/results.bin b/node_modules/@rnmapbox/navigation/android/build/.transforms/45d4d138cf88d99aa733278eb22305fd/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -22996,6 +23007,17 @@ diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/934a91d
 new file mode 100644
 index 0000000..feed814
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/.transforms/934a91df69827b1ca4c7ee66dd1b23e1/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/c1f18cebb0219fab8bb17e3032e67deb/results.bin b/node_modules/@rnmapbox/navigation/android/build/.transforms/c1f18cebb0219fab8bb17e3032e67deb/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/.transforms/c1f18cebb0219fab8bb17e3032e67deb/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/c1f18cebb0219fab8bb17e3032e67deb/transformed/classes/classes_dex/classes.dex b/node_modules/@rnmapbox/navigation/android/build/.transforms/c1f18cebb0219fab8bb17e3032e67deb/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..8bb2e1d
+Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/.transforms/c1f18cebb0219fab8bb17e3032e67deb/transformed/classes/classes_dex/classes.dex differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/.transforms/c4e1a0977b7eb603bd0929a7e95fcfc0/results.bin b/node_modules/@rnmapbox/navigation/android/build/.transforms/c4e1a0977b7eb603bd0929a7e95fcfc0/results.bin
 new file mode 100644
 index 0000000..0d259dd
@@ -25449,7 +25471,7 @@ index 0000000..9e26dfe
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/@rnmapbox/navigation/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
 new file mode 100644
-index 0000000..6221c5b
+index 0000000..594cc30
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/@rnmapbox/navigation/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
 new file mode 100644
@@ -25933,6 +25955,53 @@ index 0000000..e63b6d4
 +generate_cxx_metadata
 +  create-invalidation-state 15ms
 +  [gap of 14ms]
++generate_cxx_metadata completed in 30ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6029_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6029_timing.txt
+new file mode 100644
+index 0000000..ef83ff8
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6029_timing.txt
+@@ -0,0 +1,5 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 19ms
++generate_cxx_metadata completed in 31ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6294_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6294_timing.txt
+new file mode 100644
+index 0000000..0333351
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6294_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 34ms
++  [gap of 15ms]
++generate_cxx_metadata completed in 50ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6462_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6462_timing.txt
+new file mode 100644
+index 0000000..b303737
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6462_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 50ms
++  [gap of 16ms]
++generate_cxx_metadata completed in 67ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6694_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6694_timing.txt
+new file mode 100644
+index 0000000..51fa71d
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/generate_cxx_metadata_6694_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 19ms
++  [gap of 10ms]
 +generate_cxx_metadata completed in 30ms
 +
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/metadata_generation_record.json b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/arm64-v8a/metadata_generation_record.json
@@ -26481,6 +26550,55 @@ index 0000000..3b106c4
 +  [gap of 10ms]
 +generate_cxx_metadata completed in 20ms
 +
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6029_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6029_timing.txt
+new file mode 100644
+index 0000000..fe21b73
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6029_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 16ms
++  [gap of 13ms]
++generate_cxx_metadata completed in 30ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6294_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6294_timing.txt
+new file mode 100644
+index 0000000..d619efd
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6294_timing.txt
+@@ -0,0 +1,7 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 35ms
++  [gap of 11ms]
++  write-metadata-json-to-file 11ms
++generate_cxx_metadata completed in 63ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6468_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6468_timing.txt
+new file mode 100644
+index 0000000..52fb4b5
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6468_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 65ms
++  [gap of 10ms]
++generate_cxx_metadata completed in 76ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6694_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6694_timing.txt
+new file mode 100644
+index 0000000..3d4caab
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/generate_cxx_metadata_6694_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 16ms
++  [gap of 10ms]
++generate_cxx_metadata completed in 26ms
++
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/metadata_generation_record.json b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/armeabi-v7a/metadata_generation_record.json
 new file mode 100644
 index 0000000..f7d4a08
@@ -27026,6 +27144,54 @@ index 0000000..5e2a36b
 +# C/C++ build system timings
 +generate_cxx_metadata 18ms
 +
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_5947_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_5947_timing.txt
+new file mode 100644
+index 0000000..33f171a
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_5947_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 16ms
++  [gap of 11ms]
++generate_cxx_metadata completed in 28ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6294_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6294_timing.txt
+new file mode 100644
+index 0000000..6136302
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6294_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 17ms
++  [gap of 11ms]
++generate_cxx_metadata completed in 29ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6468_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6468_timing.txt
+new file mode 100644
+index 0000000..33f171a
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6468_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 16ms
++  [gap of 11ms]
++generate_cxx_metadata completed in 28ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6694_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6694_timing.txt
+new file mode 100644
+index 0000000..4b5013e
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/generate_cxx_metadata_6694_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 17ms
++  [gap of 13ms]
++generate_cxx_metadata completed in 30ms
++
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/metadata_generation_record.json b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86/metadata_generation_record.json
 new file mode 100644
 index 0000000..7f59689
@@ -27555,6 +27721,53 @@ index 0000000..641d2b0
 +# C/C++ build system timings
 +generate_cxx_metadata 20ms
 +
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_5947_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_5947_timing.txt
+new file mode 100644
+index 0000000..ce967c2
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_5947_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 17ms
++  [gap of 10ms]
++generate_cxx_metadata completed in 28ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6294_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6294_timing.txt
+new file mode 100644
+index 0000000..262882b
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6294_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 18ms
++  [gap of 13ms]
++generate_cxx_metadata completed in 39ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6468_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6468_timing.txt
+new file mode 100644
+index 0000000..66dc114
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6468_timing.txt
+@@ -0,0 +1,5 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 12ms
++generate_cxx_metadata completed in 22ms
++
+diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6694_timing.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6694_timing.txt
+new file mode 100644
+index 0000000..3d4caab
+--- /dev/null
++++ b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/generate_cxx_metadata_6694_timing.txt
+@@ -0,0 +1,6 @@
++# C/C++ build system timings
++generate_cxx_metadata
++  create-invalidation-state 16ms
++  [gap of 10ms]
++generate_cxx_metadata completed in 26ms
++
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/metadata_generation_record.json b/node_modules/@rnmapbox/navigation/android/build/intermediates/cxx/Debug/3d2s5s5o/logs/x86_64/metadata_generation_record.json
 new file mode 100644
 index 0000000..016ea2e
@@ -27884,7 +28097,7 @@ index 0000000..83b6833
 +</automotiveApp>
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/@rnmapbox/navigation/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
 new file mode 100644
-index 0000000..5e10a6c
+index 0000000..80f1bf9
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/@rnmapbox/navigation/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
 new file mode 100644
@@ -27896,7 +28109,7 @@ index 0000000..35e550b
 +xml rnmbxnav_automotive_app_desc
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
 new file mode 100644
-index 0000000..d87ae68
+index 0000000..bb456bf
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
 new file mode 100644
@@ -27912,7 +28125,7 @@ index 0000000..a363176
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
 new file mode 100644
-index 0000000..296f7c3
+index 0000000..5258951
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
 new file mode 100644
@@ -27924,7 +28137,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
 new file mode 100644
-index 0000000..2407db1
+index 0000000..463452b
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
 new file mode 100644
@@ -27940,7 +28153,7 @@ index 0000000..fa43224
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
 new file mode 100644
-index 0000000..9eb4bf2
+index 0000000..de5c887
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
 new file mode 100644
@@ -27952,7 +28165,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
 new file mode 100644
-index 0000000..d0d82be
+index 0000000..42ebdc8
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
 new file mode 100644
@@ -27968,7 +28181,7 @@ index 0000000..fa43224
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
 new file mode 100644
-index 0000000..81caa27
+index 0000000..e3ec66b
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
 new file mode 100644
@@ -27980,7 +28193,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
 new file mode 100644
-index 0000000..71130a5
+index 0000000..2b33a3c
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
 new file mode 100644
@@ -27996,7 +28209,7 @@ index 0000000..9e27f73
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
 new file mode 100644
-index 0000000..583271f
+index 0000000..ab86246
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
 new file mode 100644
@@ -28008,7 +28221,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
 new file mode 100644
-index 0000000..84cf6a0
+index 0000000..3707185
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
 new file mode 100644
@@ -28024,7 +28237,7 @@ index 0000000..b94f48d
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
 new file mode 100644
-index 0000000..6eb9a32
+index 0000000..3e71220
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
 new file mode 100644
@@ -28036,7 +28249,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab
 new file mode 100644
-index 0000000..6cbce84
+index 0000000..5f3129a
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.keystream
 new file mode 100644
@@ -28052,7 +28265,7 @@ index 0000000..01bdaa1
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at
 new file mode 100644
-index 0000000..65367f7
+index 0000000..41f26f4
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i
 new file mode 100644
@@ -28064,7 +28277,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/package-parts.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
 new file mode 100644
-index 0000000..16614e8
+index 0000000..10e25dd
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
 new file mode 100644
@@ -28080,19 +28293,19 @@ index 0000000..c944a8a
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values
 new file mode 100644
-index 0000000..f4ea841
+index 0000000..1d550d3
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
 new file mode 100644
-index 0000000..52d4256
+index 0000000..bff3291
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s
 new file mode 100644
-index 0000000..fd56ce2
+index 0000000..909a44e
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s
 @@ -0,0 +1 @@
-+ƒ◊ˆ¿Î¬Î¬ √ﬁ¬
++ƒ◊ˆ¿Î¬Î¬ √ﬁ¬ﬁ¬ﬁ¬
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
 new file mode 100644
@@ -28104,7 +28317,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
 new file mode 100644
-index 0000000..61b34dd
+index 0000000..d3e7bb3
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
 new file mode 100644
@@ -28120,7 +28333,7 @@ index 0000000..a363176
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
 new file mode 100644
-index 0000000..8c0a333
+index 0000000..f8a1db3
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
 new file mode 100644
@@ -28132,7 +28345,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
 new file mode 100644
-index 0000000..c908304
+index 0000000..6359343
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream
 new file mode 100644
@@ -28148,7 +28361,7 @@ index 0000000..14f7c06
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
 new file mode 100644
-index 0000000..78a301f
+index 0000000..7872168
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i
 new file mode 100644
@@ -28160,7 +28373,7 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
 new file mode 100644
-index 0000000..77e67d9
+index 0000000..9ccc413
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream
 new file mode 100644
@@ -28176,7 +28389,7 @@ index 0000000..9911af5
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
 new file mode 100644
-index 0000000..9181c40
+index 0000000..930e7d0
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i
 new file mode 100644
@@ -28188,16 +28401,16 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
 new file mode 100644
-index 0000000..8efbaaa
+index 0000000..272cc5f
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
 @@ -0,0 +1,2 @@
-+19
++21
 +0
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
 new file mode 100644
-index 0000000..d3bad34
+index 0000000..4e6321b
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
 new file mode 100644
@@ -28213,7 +28426,7 @@ index 0000000..a363176
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
 new file mode 100644
-index 0000000..dbc6bf9
+index 0000000..70e45fa
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
 new file mode 100644
@@ -28225,27 +28438,27 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
 new file mode 100644
-index 0000000..f5a6030
+index 0000000..d055915
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
 new file mode 100644
-index 0000000..54555db
+index 0000000..ffe1e17
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
 new file mode 100644
-index 0000000..2b895e7
+index 0000000..d2b907c
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
 new file mode 100644
-index 0000000..14f7c06
+index 0000000..0539f67
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
 new file mode 100644
-index 0000000..7ebe409
+index 0000000..575c572
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i
 new file mode 100644
-index 0000000..41018a9
+index 0000000..219e1b0
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len
 new file mode 100644
@@ -28253,39 +28466,39 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab
 new file mode 100644
-index 0000000..d8680c1
+index 0000000..97ad4c7
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
 new file mode 100644
-index 0000000..04a1fa1
+index 0000000..8f6a584
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
 new file mode 100644
-index 0000000..7aaf84f
+index 0000000..695f551
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
 new file mode 100644
-index 0000000..ff2fec7
+index 0000000..871b195
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values
 new file mode 100644
-index 0000000..4fa75ed
+index 0000000..4175911
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
 new file mode 100644
-index 0000000..026ff5a
+index 0000000..eddf0e8
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s
 new file mode 100644
-index 0000000..8543002
+index 0000000..5b6a5c8
 --- /dev/null
 +++ b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.s
 @@ -0,0 +1 @@
-+Õãﬂèÿî
++Õãﬂèÿî¿Ñ˚Ñ
 \ No newline at end of file
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
 new file mode 100644
-index 0000000..a051d39
+index 0000000..9f47d8d
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len
 new file mode 100644
@@ -28293,15 +28506,15 @@ index 0000000..131e265
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
 new file mode 100644
-index 0000000..cad7463
+index 0000000..90bab3c
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
 new file mode 100644
-index 0000000..27f5c15
+index 0000000..5144885
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
 new file mode 100644
-index 0000000..6c965ea
+index 0000000..99074f0
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/@rnmapbox/navigation/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
@@ -28391,7 +28604,7 @@ index 0000000..1c8b939
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationCarSession.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding$Companion.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding$Companion.class
 new file mode 100644
-index 0000000..ed13e73
+index 0000000..2e7a461
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding$Companion.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding$WhenMappings.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding$WhenMappings.class
 new file mode 100644
@@ -28399,15 +28612,15 @@ index 0000000..1316f66
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding$WhenMappings.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding.class
 new file mode 100644
-index 0000000..bfd0432
+index 0000000..1512ce7
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapBinding.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.class
 new file mode 100644
-index 0000000..6642caa
+index 0000000..4a3504a
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactoryKt.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactoryKt.class
 new file mode 100644
-index 0000000..afc4143
+index 0000000..c3a5538
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactoryKt.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationModule$Companion.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationModule$Companion.class
 new file mode 100644
@@ -28515,16 +28728,17 @@ index 0000000..8fec504
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXNavigationViewportManager.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXRouteLineStyle.class b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXRouteLineStyle.class
 new file mode 100644
-index 0000000..a6c937e
+index 0000000..13d177b
 Binary files /dev/null and b/node_modules/@rnmapbox/navigation/android/build/tmp/kotlin-classes/debug/com/rnmapbox/rnmbxnav/RNMBXRouteLineStyle.class differ
 diff --git a/node_modules/@rnmapbox/navigation/android/src/main/java/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.kt b/node_modules/@rnmapbox/navigation/android/src/main/java/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.kt
-index 7a87a3a..4907205 100644
+index 7a87a3a..2b9464a 100644
 --- a/node_modules/@rnmapbox/navigation/android/src/main/java/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.kt
 +++ b/node_modules/@rnmapbox/navigation/android/src/main/java/com/rnmapbox/rnmbxnav/RNMBXNavigationMapFactory.kt
-@@ -1,13 +1,18 @@
+@@ -1,13 +1,19 @@
  package com.rnmapbox.rnmbxnav
  
 +import android.graphics.Bitmap
++import android.graphics.Color
  import android.view.View
  import android.view.ViewGroup
  import android.widget.FrameLayout
@@ -28540,7 +28754,7 @@ index 7a87a3a..4907205 100644
  import com.mapbox.maps.plugin.PuckBearing
  import com.mapbox.maps.plugin.animation.MapAnimationOptions
  import com.mapbox.maps.plugin.animation.camera
-@@ -26,6 +31,7 @@ import com.mapbox.navigation.ui.maps.camera.lifecycle.NavigationBasicGesturesHan
+@@ -26,6 +32,7 @@ import com.mapbox.navigation.ui.maps.camera.lifecycle.NavigationBasicGesturesHan
  import com.mapbox.navigation.ui.maps.camera.state.NavigationCameraState
  import com.mapbox.navigation.ui.maps.camera.state.NavigationCameraStateChangedObserver
  import com.mapbox.navigation.ui.maps.location.NavigationLocationProvider
@@ -28548,7 +28762,7 @@ index 7a87a3a..4907205 100644
  import com.mapbox.navigation.ui.maps.route.arrow.api.MapboxRouteArrowApi
  import com.mapbox.navigation.ui.maps.route.arrow.api.MapboxRouteArrowView
  import com.mapbox.navigation.ui.maps.route.arrow.model.RouteArrowOptions
-@@ -34,12 +40,15 @@ import com.mapbox.navigation.ui.maps.route.line.api.MapboxRouteLineView
+@@ -34,12 +41,15 @@ import com.mapbox.navigation.ui.maps.route.line.api.MapboxRouteLineView
  import com.mapbox.navigation.ui.maps.route.line.model.MapboxRouteLineApiOptions
  import com.mapbox.navigation.ui.maps.route.line.model.MapboxRouteLineViewOptions
  import com.mapbox.navigation.ui.maps.route.line.model.RouteLineColorResources
@@ -28564,7 +28778,7 @@ index 7a87a3a..4907205 100644
  
  /**
   * Lets `<MapView mapViewImpl="rnmbxnav">` from `@rnmapbox/maps` render navigation: the factory creates the
-@@ -85,9 +94,18 @@ class RNMBXNavigationMapBinding(
+@@ -85,9 +95,18 @@ class RNMBXNavigationMapBinding(
    private val routeLineApi = MapboxRouteLineApi(
      MapboxRouteLineApiOptions.Builder().vanishingRouteLineEnabled(true).build()
    )
@@ -28585,7 +28799,7 @@ index 7a87a3a..4907205 100644
  
    private var cameraWillMoveMapRegistration: Cancelable? = null
  
-@@ -114,12 +132,22 @@ class RNMBXNavigationMapBinding(
+@@ -114,12 +133,22 @@ class RNMBXNavigationMapBinding(
    }
  
    init {
@@ -28609,7 +28823,7 @@ index 7a87a3a..4907205 100644
      }
      mapView.camera.addCameraAnimationsLifecycleListener(NavigationBasicGesturesHandler(navigationCamera))
      // Style reloads drop the route layers.
-@@ -162,6 +190,49 @@ class RNMBXNavigationMapBinding(
+@@ -162,6 +191,49 @@ class RNMBXNavigationMapBinding(
      }
    }
  
@@ -28659,7 +28873,7 @@ index 7a87a3a..4907205 100644
    /** Fits the camera to a previewed route once, leaving the navigation camera idle. */
    private fun showRoutePreview(route: NavigationRoute) {
      mapView.mapboxMap.cameraForCoordinates(
-@@ -221,7 +292,9 @@ class RNMBXNavigationMapBinding(
+@@ -221,7 +293,9 @@ class RNMBXNavigationMapBinding(
      routeLineApi.updateWithRouteProgress(progress) { result ->
        mapView.mapboxMap.style?.let { routeLineView.renderRouteLineUpdate(it, result) }
      }
@@ -28670,7 +28884,7 @@ index 7a87a3a..4907205 100644
      viewportDataSource.onRouteProgressChanged(progress)
      viewportDataSource.evaluate()
    }
-@@ -248,6 +321,15 @@ class RNMBXNavigationMapBinding(
+@@ -248,6 +322,15 @@ class RNMBXNavigationMapBinding(
  
    private companion object {
      val NO_PADDING = EdgeInsets(0.0, 0.0, 0.0, 0.0)
@@ -28686,7 +28900,7 @@ index 7a87a3a..4907205 100644
      const val ROUTE_CLICK_PADDING = 30f
    }
  }
-@@ -275,3 +357,42 @@ data class RNMBXRouteLineStyle(
+@@ -275,3 +358,56 @@ data class RNMBXRouteLineStyle(
      traveledColor?.let { routeLineTraveledColor(it) }
    }.build()
  }
@@ -28700,24 +28914,38 @@ index 7a87a3a..4907205 100644
 +  val modelUri = when {
 +    uri.startsWith("asset://") || uri.startsWith("file://") || uri.startsWith("http") -> uri
 +    uri.endsWith(".glb", ignoreCase = true) || uri.endsWith(".gltf", ignoreCase = true) -> uri
-+    else -> "asset://Navigation.glb"
++    else -> "asset://arrowmap.glb"
 +  }
 +  val scale = model["scale"]
 +  val rotation = model["rotation"]
 +  val translation = model["translation"]
 +  val opacity = model["opacity"]
-+  android.util.Log.i("RNMBXNavPuck", "LocationPuck3D uri=$modelUri rot=$rotation scale=$scale")
++  val color = parseModelColor(model["color"])
++  val colorMix = (model["colorMixIntensity"] as? Number)?.toFloat()
++    ?: if (color != null) 0.85f else 0f
++  android.util.Log.i("RNMBXNavPuck", "LocationPuck3D uri=$modelUri rot=$rotation scale=$scale color=$color mix=$colorMix")
 +  return LocationPuck3D(
 +    modelUri = modelUri,
 +    modelScale = floats(scale) ?: listOf(10f, 10f, 10f),
 +    modelScaleExpression = scale?.takeIf { floats(it) == null }?.let(::expressionJson),
-+    // X=-90: modelo de lado ‚Üí azul hacia arriba; Z=90: alinea con course.
-+    modelRotation = floats(rotation) ?: listOf(-90f, 0f, 90f),
++    // Default Mapbox car: Z=90 alinea con course.
++    modelRotation = floats(rotation) ?: listOf(0f, 0f, 90f),
 +    modelRotationExpression = rotation?.takeIf { floats(it) == null }?.let(::expressionJson),
 +    modelTranslation = floats(translation) ?: listOf(0f, 0f, 0f),
 +    modelOpacity = (opacity as? Number)?.toFloat() ?: 1f,
 +    modelOpacityExpression = opacity?.takeIf { it !is Number }?.let(::expressionJson),
++    modelColor = color ?: Color.WHITE,
++    modelColorMixIntensity = colorMix.coerceIn(0f, 1f),
 +  )
++}
++
++private fun parseModelColor(value: Any?): Int? {
++  val raw = value?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
++  return try {
++    Color.parseColor(raw)
++  } catch (_: IllegalArgumentException) {
++    null
++  }
 +}
 +
 +private fun floats(value: Any?): List<Float>? {

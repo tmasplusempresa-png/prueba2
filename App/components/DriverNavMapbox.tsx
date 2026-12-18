@@ -1,6 +1,6 @@
 /**
  * Mapa Navigation SDK del conductor.
- * Puck 2D PNG con escala por zoom + Mapbox Standard (lightPreset del perfil).
+ * Puck 2D PNG (bearingImage) + Mapbox Standard (lightPreset del perfil).
  */
 import React, {
   createElement,
@@ -20,22 +20,24 @@ import {
 import { useMapLightPreset } from '@/hooks/useMapLightPreset';
 import { DEFAULT_MAP_LIGHT_PRESET } from '@/common/utils/mapLightPreset';
 
-/** Flecha 2D nativa del SDK se ve chica en pitch 3D; usamos PNG + scale por zoom. */
-const DRIVER_PUCK_IMAGE = require('@/assets/images/icon-map-vector/location-circle-nav.png');
+/**
+ * Flecha 2D (arrow.png → centrada, -45° punta arriba, 128px).
+ * Scale moderado: el PNG original 512px + scale alto salía inmenso.
+ */
+const DRIVER_PUCK_IMAGE = require('@/assets/images/icon-map-vector/location-arrow-nav.png');
 const SDK_PUCK_IMAGE_NAME = 'tmas-nav-puck';
-/** Más grande cerca de la calle (zoom alto / vista 3D). */
 const SDK_PUCK_SCALE = [
   'interpolate',
   ['linear'],
   ['zoom'],
   14,
-  0.85,
+  1.05,
   16,
-  1.25,
+  1.35,
   18,
-  1.85,
+  1.75,
   19.5,
-  2.35,
+  2.1,
 ] as any;
 
 export type LatLng = { latitude: number; longitude: number };
@@ -227,7 +229,8 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
     return <View style={[StyleSheet.absoluteFillObject, styles.fallback]} />;
   }
 
-  const tipPx = Math.max(4, Math.min(18, tipRadius * 1.2));
+  /** Radio en px de pantalla (viewport); no crece al alejar como con pitch=map. */
+  const tipPx = Math.max(4, Math.min(10, tipRadius));
   const ViewportComp = NavigationViewport;
 
   return (
@@ -279,7 +282,7 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         }}
       />
 
-      {/* Puck 2D con scale por zoom (Android no trae flecha 3D nativa sin GLB). */}
+      {/* Navegar: flecha custom. Fuera: puck default del SDK (punto “dónde estoy”). */}
       {USE_NAV_MAP_IMPL && ViewportComp
         ? createElement(ViewportComp, {
             padding:
@@ -290,10 +293,12 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
                 right: 24,
               },
             routeLineStyle: SDK_ROUTE_LINE_STYLE,
-            puck: {
-              bearingImage: SDK_PUCK_IMAGE_NAME,
-              scale: SDK_PUCK_SCALE,
-            },
+            puck: sdkGuidance
+              ? {
+                  bearingImage: SDK_PUCK_IMAGE_NAME,
+                  scale: SDK_PUCK_SCALE,
+                }
+              : undefined,
           })
         : null}
 
@@ -339,7 +344,8 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
               circleColor: TIP_START_FILL,
               circleStrokeWidth: 2,
               circleStrokeColor: TIP_STROKE,
-              circlePitchAlignment: 'map',
+              circlePitchAlignment: 'viewport',
+              circlePitchScale: 'viewport',
             }}
           />
         </Mapbox.ShapeSource>
@@ -355,7 +361,8 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
               circleColor: TIP_END_FILL,
               circleStrokeWidth: 2,
               circleStrokeColor: TIP_END_STROKE,
-              circlePitchAlignment: 'map',
+              circlePitchAlignment: 'viewport',
+              circlePitchScale: 'viewport',
             }}
           />
         </Mapbox.ShapeSource>
