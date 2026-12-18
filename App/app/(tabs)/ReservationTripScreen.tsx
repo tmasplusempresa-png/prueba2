@@ -54,7 +54,7 @@ import { useTripNotes } from '@/hooks/useTripNotes';
 
 const TIP_BASE_ZOOM = 17;
 /** Cámara modo Navegar: cerca a la calle, casi de frente. */
-const NAV_PITCH = 72;
+const NAV_PITCH = 55;
 /** Tope al acercar (Navegar y overview). */
 const NAV_MAX_ZOOM = 19.5;
 /** Zoom mínimo al alejar. */
