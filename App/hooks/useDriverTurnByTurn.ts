@@ -1,6 +1,5 @@
 /**
- * Sesión turn-by-turn con @rnmapbox/navigation (si el binario lo trae).
- * Si no hay native module, start() resuelve false y la UI usa el mapa Maps-only.
+ * Sesión Navigation SDK: free-drive (puck) + active guidance (ruta + banner).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
@@ -9,6 +8,9 @@ import Navigation, {
   IS_MAPBOX_NAVIGATION_AVAILABLE,
   safeStopNavigation,
   safeSetVoiceMuted,
+  safeSetCameraIdle,
+  safeSetCameraFollowing,
+  safeStartFreeDrive,
   type NavRouteHandle,
   type NavRouteProgress,
 } from '@/config/MapboxNavigationConfig';
@@ -26,7 +28,6 @@ type LatLng = { latitude: number; longitude: number };
 type StartOpts = {
   origin: LatLng;
   destination: LatLng;
-  /** Solo para pruebas; en producción false (GPS real). */
   simulate?: boolean;
   voiceMuted?: boolean;
 };
@@ -39,6 +40,7 @@ export function useDriverTurnByTurn() {
   const routeRef = useRef<NavRouteHandle | null>(null);
   const startingRef = useRef(false);
   const mountedRef = useRef(true);
+  const activeRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -47,6 +49,10 @@ export function useDriverTurnByTurn() {
     };
   }, []);
 
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
   const clearRoute = useCallback(() => {
     try {
       routeRef.current?.release?.();
@@ -54,6 +60,11 @@ export function useDriverTurnByTurn() {
       /* ignore */
     }
     routeRef.current = null;
+  }, []);
+
+  const ensureFreeDrive = useCallback(async () => {
+    if (!IS_MAPBOX_NAVIGATION_AVAILABLE) return;
+    await safeStartFreeDrive();
   }, []);
 
   const stop = useCallback(() => {
@@ -65,7 +76,18 @@ export function useDriverTurnByTurn() {
     setProgress(null);
     setOffRoute(false);
     setError(null);
-  }, [clearRoute]);
+    void ensureFreeDrive();
+  }, [clearRoute, ensureFreeDrive]);
+
+  // Puck SDK también sin "Navegar" (free drive).
+  useEffect(() => {
+    if (!IS_MAPBOX_NAVIGATION_AVAILABLE) return;
+    void ensureFreeDrive();
+    return () => {
+      safeStopNavigation();
+      clearRoute();
+    };
+  }, [ensureFreeDrive, clearRoute]);
 
   useEffect(() => {
     if (!IS_MAPBOX_NAVIGATION_AVAILABLE || !Navigation) return;
@@ -99,13 +121,11 @@ export function useDriverTurnByTurn() {
           /* ignore */
         }
       });
-      safeStopNavigation();
-      clearRoute();
     };
-  }, [clearRoute]);
+  }, []);
 
   const start = useCallback(
-    async ({ origin, destination, simulate = false, voiceMuted = false }: StartOpts) => {
+    async ({ origin, destination, simulate = false, voiceMuted = true }: StartOpts) => {
       if (!IS_MAPBOX_NAVIGATION_AVAILABLE || !Navigation) {
         return false;
       }
@@ -146,8 +166,11 @@ export function useDriverTurnByTurn() {
         });
 
         routeRef.current = main;
-        safeSetVoiceMuted(voiceMuted);
+        safeSetVoiceMuted(true);
+        if (!voiceMuted) safeSetVoiceMuted(false);
         await Navigation.startActiveGuidance(main, { simulate });
+        safeSetVoiceMuted(voiceMuted);
+        safeSetCameraFollowing();
         if (!mountedRef.current) {
           safeStopNavigation();
           clearRoute();
@@ -163,18 +186,21 @@ export function useDriverTurnByTurn() {
           setActive(false);
           setError(e?.message || 'No se pudo iniciar la navegación Mapbox.');
         }
+        void ensureFreeDrive();
         return false;
       }
     },
-    [clearRoute],
+    [clearRoute, ensureFreeDrive],
   );
 
+  /** Deslizar mapa: cámara idle, pero la guía sigue activa. */
+  const pauseFollowing = useCallback(() => {
+    if (!activeRef.current) return;
+    safeSetCameraIdle();
+  }, []);
+
   const recenter = useCallback(() => {
-    try {
-      Navigation?.setCameraState?.('following');
-    } catch {
-      /* ignore */
-    }
+    safeSetCameraFollowing();
   }, []);
 
   return {
@@ -185,6 +211,7 @@ export function useDriverTurnByTurn() {
     error,
     start,
     stop,
+    pauseFollowing,
     recenter,
   };
 }

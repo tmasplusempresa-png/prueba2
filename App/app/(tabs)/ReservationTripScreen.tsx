@@ -53,9 +53,13 @@ import { RecommendedByRow } from '@/components/RecommendedByRow';
 import { useTripNotes } from '@/hooks/useTripNotes';
 
 const TIP_BASE_ZOOM = 17;
-/** Cámara modo Navegar (tipo Waze): 3D, zoom fijo de calle. */
-const NAV_PITCH = 60;
-const NAV_ZOOM = 19;
+/** Cámara modo Navegar: cerca a la calle, casi de frente. */
+const NAV_PITCH = 72;
+/** Tope al acercar (Navegar y overview). */
+const NAV_MAX_ZOOM = 19.5;
+/** Zoom mínimo al alejar. */
+const NAV_MIN_ZOOM = 14;
+const NAV_ZOOM = 19.2;
 /** Cámara 2D al reubicar / salir de Navegar. */
 const OVERVIEW_ZOOM = 17;
 /** "Finalizar viaje" solo se habilita a esta distancia del destino. */
@@ -392,15 +396,16 @@ const ReservationTripScreen = () => {
   const [inAppNav, setInAppNav] = useState(false);
   const navModeRef = useRef(false);
   const navZoomRef = useRef(NAV_ZOOM);
+  /** true = vista media (img 2); false = cerca tipo primer Navegar (img 3). */
+  const navFramedWideRef = useRef(false);
   const turnByTurn = useDriverTurnByTurn();
-  const sdkNavActiveRef = useRef(false);
-  useEffect(() => {
-    sdkNavActiveRef.current = turnByTurn.active;
-  }, [turnByTurn.active]);
   const setNavMode = useCallback((on: boolean) => {
     navModeRef.current = on;
     setInAppNav(on);
-    if (!on) turnByTurn.stop();
+    if (!on) {
+      navFramedWideRef.current = false;
+      turnByTurn.stop();
+    }
   }, [turnByTurn.stop]);
   /** Copia de la ruta para el callback GPS (pegar el puntero a la vía). */
   const routeCoordsRef = useRef<LatLng[]>([]);
@@ -548,10 +553,10 @@ const ReservationTripScreen = () => {
     setDriverHeading(lastHeadingRef.current);
   }, []);
 
-  // Cámara Navegar: imperativa (sin estado) para no re-renderizar ni pelear con otros efectos.
-  // Con Navigation SDK activo la cámara la maneja el nativo (`following`).
+  // Cámara propia en Navegar solo si no hay following SDK (vista media / alejado).
   const followNavCamera = useCallback((center: LatLng, duration: number) => {
-    if (!navModeRef.current || !mapRef.current || sdkNavActiveRef.current) return;
+    if (!navModeRef.current || !mapRef.current) return;
+    if (turnByTurn.active && !navFramedWideRef.current) return;
     mapRef.current.setCamera({
       center,
       heading: navCourseRef.current,
@@ -559,7 +564,7 @@ const ReservationTripScreen = () => {
       zoom: navZoomRef.current,
       duration,
     });
-  }, []);
+  }, [turnByTurn.active]);
 
   // GPS (en Android usa el Fused Location Provider de Google Play Services).
   useEffect(() => {
@@ -1488,9 +1493,10 @@ const ReservationTripScreen = () => {
     Linking.openURL(url);
   };
 
-  // Navegar (tipo Waze): Navigation SDK si el binario lo trae; si no, Maps-only 3D.
+  // Navegar: misma cámara/puck/ruta de siempre; el SDK solo alimenta el banner (sin voz).
   const startInAppNav = async () => {
     navZoomRef.current = NAV_ZOOM;
+    navFramedWideRef.current = false;
     const center = shownLocationRef.current || driverLocation;
     const dest =
       phase === 'TRIP_STARTED'
@@ -1502,20 +1508,14 @@ const ReservationTripScreen = () => {
           : null;
 
     if (center && dest && turnByTurn.available) {
-      const ok = await turnByTurn.start({
+      await turnByTurn.start({
         origin: center,
         destination: dest,
         simulate: false,
-        voiceMuted: false,
+        voiceMuted: true,
       });
-      if (ok) {
-        setCameraPitch(NAV_PITCH);
-        setNavMode(true);
-        return;
-      }
     }
 
-    // Fallback Maps-only: 3D, zoom de calle, cámara propia.
     let course = lastHeadingRef.current;
     const route = routeCoordsRef.current;
     const snap = center && route.length > 1 ? snapToRoute(route, center) : null;
@@ -1543,8 +1543,40 @@ const ReservationTripScreen = () => {
     });
   };
 
-  // Reubicar: manual, sale de Navegar y recentra en 2D (norte arriba).
+  // Reubicar en Navegar: siempre cerca (mismo zoom/pitch que Navegar). Sin Navegar: 2D.
   const locateOnMap = () => {
+    const center = shownLocationRef.current;
+    if (navModeRef.current && turnByTurn.active) {
+      navFramedWideRef.current = false;
+      navZoomRef.current = NAV_ZOOM;
+      setCameraPitch(NAV_PITCH);
+      setNavMode(true);
+      if (center && mapRef.current) {
+        mapRef.current.setCamera({
+          center,
+          heading: navCourseRef.current,
+          pitch: NAV_PITCH,
+          zoom: NAV_ZOOM,
+          duration: 450,
+        });
+      }
+      turnByTurn.recenter();
+      return;
+    }
+    setCameraPitch(0);
+    mapZoomRef.current = OVERVIEW_ZOOM;
+    setMapZoom(OVERVIEW_ZOOM);
+    if (!center || !mapRef.current) return;
+    mapRef.current.setCamera({
+      center,
+      heading: 0,
+      pitch: 0,
+      zoom: OVERVIEW_ZOOM,
+      duration: 500,
+    });
+  };
+
+  const exitInAppNav = () => {
     setNavMode(false);
     setCameraPitch(0);
     mapZoomRef.current = OVERVIEW_ZOOM;
@@ -1567,19 +1599,27 @@ const ReservationTripScreen = () => {
   };
 
   const toggleInAppNav = () => {
-    if (navModeRef.current) locateOnMap();
+    if (navModeRef.current) exitInAppNav();
     else void startInAppNav();
   };
 
   const zoomBy = (delta: number) => {
     if (!mapRef.current) return;
     if (navModeRef.current) {
-      navZoomRef.current = Math.min(21, Math.max(15, navZoomRef.current + delta));
+      // Acercar y alejar; al tocar +/- la cámara pasa a control JS para no resetear al moverse.
+      const next = Math.min(
+        NAV_MAX_ZOOM,
+        Math.max(NAV_MIN_ZOOM, navZoomRef.current + delta),
+      );
+      if (next === navZoomRef.current) return;
+      navZoomRef.current = next;
+      navFramedWideRef.current = true;
+      if (turnByTurn.active) turnByTurn.pauseFollowing();
       const center = shownLocationRef.current;
       if (center) followNavCamera(center, 250);
       return;
     }
-    const next = Math.min(21, Math.max(12, mapZoomRef.current + delta));
+    const next = Math.min(NAV_MAX_ZOOM, Math.max(NAV_MIN_ZOOM, mapZoomRef.current + delta));
     mapZoomRef.current = next;
     setMapZoom(next);
     const center = shownLocationRef.current || {
@@ -1591,10 +1631,17 @@ const ReservationTripScreen = () => {
 
   const onNavCameraChanged = useCallback((zoom: number, pitch: number) => {
     if (Number.isFinite(zoom)) {
-      const clamped = Math.min(21, Math.max(12, zoom));
+      const clamped = Math.min(NAV_MAX_ZOOM, Math.max(NAV_MIN_ZOOM, zoom));
       if (Math.abs(clamped - mapZoomRef.current) > 0.05) {
         mapZoomRef.current = clamped;
         setMapZoom(clamped);
+      }
+      // Si el gesto pinch se pasó del tope, reencuadra.
+      if (Math.abs(clamped - zoom) > 0.08 && mapRef.current) {
+        const center = shownLocationRef.current;
+        if (center) {
+          mapRef.current.setCamera({ center, zoom: clamped, duration: 0 });
+        }
       }
     }
     if (Number.isFinite(pitch)) setCameraPitch(pitch);
@@ -1689,10 +1736,12 @@ const ReservationTripScreen = () => {
         sdkNavigationActive={turnByTurn.active}
         viewportPadding={{ top: 140, right: 24, bottom: Math.max(280, panelHeight + 24), left: 24 }}
         onUserGesture={() => {
-          if (navModeRef.current && !turnByTurn.active) setNavMode(false);
-          else if (turnByTurn.active) {
-            // El SDK pasa a idle al gesto; no cortamos la guía.
+          // Deslizar: no corta Navegar; solo suelta la cámara (idle). Reubicar vuelve a following.
+          if (navModeRef.current && turnByTurn.active) {
+            turnByTurn.pauseFollowing();
+            return;
           }
+          if (navModeRef.current) setNavMode(false);
         }}
         onCameraChanged={onNavCameraChanged}
       />

@@ -71,6 +71,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import BottomSheet from "@gorhom/bottom-sheet"; // Importa el BottomSheet
 import MapSensor, { MapSensorHandle, MapViewMode } from "./mapaSensors";
 import type { GoogleMapTheme } from '@/config/googleMapsDarkStyle';
+import { useMapLightPreset } from '@/hooks/useMapLightPreset';
 import MapCompassIcon from '@/components/MapCompassIcon';
 import { LinearGradient } from 'expo-linear-gradient';
 import DriverReservationsScreen from "./DriverReservationsScreen";
@@ -1029,7 +1030,16 @@ const MapScreen = () => {
   const goToggleLockRef = useRef(false);
   const mapSensorRef = useRef<MapSensorHandle>(null);
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>('2D');
-  const [mapTheme, setMapTheme] = useState<GoogleMapTheme>('dark');
+  const { googleTheme: preferredGoogleTheme, reload: reloadMapPreset } = useMapLightPreset();
+  const [mapTheme, setMapTheme] = useState<GoogleMapTheme>('light');
+  useEffect(() => {
+    setMapTheme(preferredGoogleTheme);
+  }, [preferredGoogleTheme]);
+  useFocusEffect(
+    useCallback(() => {
+      void reloadMapPreset();
+    }, [reloadMapPreset]),
+  );
   const [mapBearing, setMapBearing] = useState(0);
   const { bookings: activeTripBookings, hasActiveTrip } = useActiveTripBanner();
   // Sheet expandido: llega justo debajo de HOY + campana.

@@ -22,9 +22,10 @@ export {
 } from '@/common/utils/chatNotificationCopy';
 
 // v3: Android no cambia el sonido de un canal ya creado; hay que crear uno nuevo
-// para que suene sound-ms.mp3 en vez del default del canal anterior.
-export const CHAT_CHANNEL_ID = 'chat-messages-v3';
-export const CHAT_SOUND = 'sound-ms.mp3';
+// para que suene sound_ms.mp3 en vez del default del canal anterior.
+// v4: renombre sound-ms → sound_ms (Android no admite guion en resource names).
+export const CHAT_CHANNEL_ID = 'chat-messages-v4';
+export const CHAT_SOUND = 'sound_ms.mp3';
 export const CHAT_PUSH_TYPE = 'chat-message';
 
 let activeChatBookingId: string | null = null;

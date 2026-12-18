@@ -482,6 +482,16 @@ const ProfileScreen = ({ navigation }: Props) => {
         items: [
           { key: "profile-config", label: "Ajustar Perfil", icon: "settings-outline", onPress: () => navigation.navigate("Docs") },
           { key: "change-password", label: "Cambiar contraseña", icon: "lock-closed-outline", onPress: () => navigation.navigate("ChangePassword") },
+          ...(currentUserType === "driver"
+            ? [
+                {
+                  key: "map-style",
+                  label: "Estilo del mapa",
+                  icon: "map-outline" as const,
+                  onPress: () => navigation.navigate("MapStyleSettings"),
+                },
+              ]
+            : []),
         ],
       },
     ];

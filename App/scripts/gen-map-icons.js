@@ -28,23 +28,24 @@ function writePng(name, size, pixelFn) {
   console.log('ok', name);
 }
 
-// Anillo: borde nítido justo fuera del círculo del puck + halo que se desvanece.
-// puckRadius = radio visible del puck que rodea; el lienzo es 1.5× el del puck.
+// Anillo: borde nítido justo fuera del círculo del puck + halo corto.
+// puckRadius = radio visible del disco; el lienzo es ~1.18× el del puck (casi pegado).
 const glowRing = (puckRadius) => (x, y, size) => {
-  const k = puckRadius / 43;
+  const k = Math.max(1, puckRadius / 38);
   const c = size / 2;
   const r = Math.hypot(x - c, y - c);
-  const edge = Math.max(0, 1 - Math.abs(r - (puckRadius + 1.5 * k)) / (2.2 * k));
-  const glow = r > puckRadius ? Math.exp(-Math.pow((r - puckRadius) / (9 * k), 2)) * 0.75 : 0;
+  const edge = Math.max(0, 1 - Math.abs(r - (puckRadius + 1.2 * k)) / (1.8 * k));
+  const glow = r > puckRadius ? Math.exp(-Math.pow((r - puckRadius) / (5.5 * k), 2)) * 0.7 : 0;
   const a = Math.max(edge, glow);
   const white = edge * 0.55; // núcleo del borde más claro
   return [Math.round(255 * white), Math.round(229 + 26 * white), 255, a];
 };
-writePng('nav-glow-ring.png', 132, glowRing(43)); // rodea location-circle.png (88px)
 
-// Puck grande para la cámara inclinada (3D): mismo diseño que location-circle.png
+// Puck nav: disco casi pegado a la flecha (antes R=0.455 dejaba un “radar” enorme).
 // (círculo #0A2E3D, borde #093C4C, flecha #00E5FF), dibujado con supersampling.
 const NAV_PUCK_SIZE = 124;
+// Radio del disco: apenas fuera de las alas de la flecha (antes 0.455 = hueco enorme).
+const NAV_PUCK_R = 0.318;
 function inPolygon(px, py, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -57,12 +58,13 @@ function inPolygon(px, py, poly) {
 const navPuck = (x, y, size) => {
   const SS = 4;
   const c = size / 2;
-  const R = 0.455 * size;
+  const R = NAV_PUCK_R * size;
+  // Alas ~0.297 del centro → disco a 0.318 = ~2–3 px de aire (casi pegado).
   const arrow = [
-    [0.5, 0.24],
-    [0.69, 0.71],
-    [0.5, 0.6],
-    [0.31, 0.71],
+    [0.5, 0.26],
+    [0.7, 0.72],
+    [0.5, 0.61],
+    [0.3, 0.72],
   ].map(([ax, ay]) => [ax * size, ay * size]);
   let r = 0, g = 0, b = 0, a = 0;
   for (let sy = 0; sy < SS; sy++) {
@@ -71,7 +73,7 @@ const navPuck = (x, y, size) => {
       const py = y - 0.5 + (sy + 0.5) / SS;
       const d = Math.hypot(px - c, py - c);
       if (d > R) continue;
-      let col = d > R - 0.06 * size ? [9, 60, 76] : [10, 46, 61];
+      let col = d > R - 0.04 * size ? [9, 60, 76] : [10, 46, 61];
       if (inPolygon(px, py, arrow)) col = [0, 229, 255];
       r += col[0]; g += col[1]; b += col[2]; a += 1;
     }
@@ -80,7 +82,11 @@ const navPuck = (x, y, size) => {
   return [Math.round(r / a), Math.round(g / a), Math.round(b / a), a / (SS * SS)];
 };
 writePng('location-circle-nav.png', NAV_PUCK_SIZE, navPuck);
-writePng('nav-glow-ring-nav.png', Math.round(NAV_PUCK_SIZE * 1.5), glowRing(0.455 * NAV_PUCK_SIZE + 3));
+// Halo corto: lienzo ~1.12× y anillo justo fuera del disco (no 1.5× como antes).
+const NAV_GLOW_SIZE = Math.round(NAV_PUCK_SIZE * 1.12);
+const NAV_GLOW_R = NAV_PUCK_R * NAV_PUCK_SIZE + 1.5;
+writePng('nav-glow-ring-nav.png', NAV_GLOW_SIZE, glowRing(NAV_GLOW_R));
+writePng('nav-glow-ring.png', NAV_GLOW_SIZE, glowRing(NAV_GLOW_R));
 
 // Chevron "^" apuntando hacia arriba (rotation = rumbo de salida del giro).
 function distToSegment(px, py, ax, ay, bx, by) {

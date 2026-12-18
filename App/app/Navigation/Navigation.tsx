@@ -52,6 +52,7 @@ import DriverActiveReservationsScreen from '../(tabs)/DriverActiveReservationsSc
 import NotificationsScreen from '../(tabs)/NotificationsScreen';
 import PlateTrackingScreen from '../Booking/PlateTrackingScreen';
 import ChangePasswordScreen from '../(tabs)/ChangePasswordScreen';
+import MapStyleSettingsScreen from '../(tabs)/MapStyleSettingsScreen';
 import DriverClientsScreen from '../(tabs)/DriverClientsScreen';
 import DriverPaymentMethodsScreen from '../(tabs)/DriverPaymentMethodsScreen';
 
@@ -123,6 +124,7 @@ const Navigation = () => {
           <Stack.Screen name="Notifications" component={NotificationsScreen} />
           <Stack.Screen name="PlateTracking" component={PlateTrackingScreen} />
           <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+          <Stack.Screen name="MapStyleSettings" component={MapStyleSettingsScreen} />
           <Stack.Screen name="DriverClients" component={DriverClientsScreen} />
           <Stack.Screen name="DriverPaymentMethods" component={DriverPaymentMethodsScreen} />
         </Stack.Group>

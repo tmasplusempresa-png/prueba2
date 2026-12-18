@@ -190,6 +190,7 @@ module.exports = {
         ]
     },
     "plugins": [
+        "./plugins/withNavigationGlb",
         "expo-asset",
         "expo-localization",
         "expo-secure-store",
@@ -229,7 +230,7 @@ module.exports = {
                     "./assets/sounds/horn.wav",
                     "./assets/sounds/repeat.wav",
                     "./assets/sounds/firstoption.mp3",
-                    "./assets/sounds/sound-ms.mp3"
+                    "./assets/sounds/sound_ms.mp3"
                 ]
             }
         ],

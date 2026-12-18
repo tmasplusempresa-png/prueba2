@@ -114,7 +114,7 @@ serve(async (req: Request) => {
       : sound === "notifi"
         ? "notifi.mpeg"
         : sound === "chat"
-          ? "sound-ms.mp3"
+          ? "sound_ms.mp3"
           : "default";
 
   // Un mensaje por DISPOSITIVO

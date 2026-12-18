@@ -1,18 +1,14 @@
 /**
- * Mapa Mapbox 3D para navegación del conductor (recogida + en curso).
- * Conserva la flecha/puck corporativa, la polilínea cyan/verde y las puntas de ruta.
- * Sin flechas de giro ni chevrons sobre la ruta (solo trazo + puck + puntas).
- * Con sdkNavigationActive usa @rnmapbox/navigation (ruta/puck/cámara nativos).
+ * Mapa Navigation SDK del conductor.
+ * Puck 2D PNG con escala por zoom + Mapbox Standard (lightPreset del perfil).
  */
 import React, {
   createElement,
   forwardRef,
   useCallback,
-  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Mapbox, { MapboxStyles, IS_MAPBOX_NATIVE_AVAILABLE } from '@/config/MapboxConfig';
@@ -21,8 +17,26 @@ import {
   NAVIGATION_MAP_VIEW_IMPL,
   NavigationViewport,
 } from '@/config/MapboxNavigationConfig';
-import { DRIVER_LOCATION_PUCK_IMAGE } from '@/components/DriverMapLocationMarker';
-import { useAnimatedDriverMarker } from '@/hooks/useAnimatedDriverMarker';
+import { useMapLightPreset } from '@/hooks/useMapLightPreset';
+import { DEFAULT_MAP_LIGHT_PRESET } from '@/common/utils/mapLightPreset';
+
+/** Flecha 2D nativa del SDK se ve chica en pitch 3D; usamos PNG + scale por zoom. */
+const DRIVER_PUCK_IMAGE = require('@/assets/images/icon-map-vector/location-circle-nav.png');
+const SDK_PUCK_IMAGE_NAME = 'tmas-nav-puck';
+/** Más grande cerca de la calle (zoom alto / vista 3D). */
+const SDK_PUCK_SCALE = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  14,
+  0.85,
+  16,
+  1.25,
+  18,
+  1.85,
+  19.5,
+  2.35,
+] as any;
 
 export type LatLng = { latitude: number; longitude: number };
 
@@ -52,7 +66,6 @@ type Props = {
   showRouteStartTip: boolean;
   showRouteEndTip: boolean;
   tipRadius: number;
-  /** Sesión activa del Navigation SDK: mapa nativo + viewport; oculta ruta/puck propios. */
   sdkNavigationActive?: boolean;
   viewportPadding?: { top: number; right: number; bottom: number; left: number };
   onUserGesture?: () => void;
@@ -66,57 +79,37 @@ const TIP_END_FILL = 'rgba(244, 143, 177, 0.55)';
 const TIP_END_STROKE = 'rgba(233, 30, 99, 0.75)';
 const TIP_STROKE = '#00E5FF';
 
-const NAV_GLOW_RING_IMAGE = require('@/assets/images/icon-map-vector/nav-glow-ring.png');
-const DRIVER_PUCK_TILTED_IMAGE = require('@/assets/images/icon-map-vector/location-circle-nav.png');
-const NAV_GLOW_RING_TILTED_IMAGE = require('@/assets/images/icon-map-vector/nav-glow-ring-nav.png');
-const GLOW_PERIOD_MS = 1600;
-const GLOW_TICK_MS = 80;
-const STYLE_URL = MapboxStyles.DARK;
-/** Nombres de vía del estilo Dark: la ruta va debajo para no taparlos. */
-const ROAD_LABEL_LAYER_ID = 'road-label';
+const SDK_ROUTE_LINE_STYLE = {
+  color: ROUTE_LINE_GREEN,
+  casingColor: ROUTE_LINE_BLUE,
+  alternativeColor: 'rgba(0,229,255,0.45)',
+  traveledColor: 'rgba(0,230,118,0.25)',
+};
+
+/** Mapbox Standard (docs): edificios 3D + lightPreset day/dawn/dusk/night. */
+const STYLE_URL =
+  typeof MapboxStyles.STANDARD === 'string'
+    ? MapboxStyles.STANDARD
+    : 'mapbox://styles/mapbox/standard';
+/** Standard usa slots (bottom/middle/top), no `road-label` de dark-v11. */
+const LAYER_SLOT_MIDDLE = 'middle';
+/** Preview de ruta: slot top para que el verde no quede oscuro bajo edificios/calles. */
+const LAYER_SLOT_TOP = 'top';
+/** Límites de zoom (gesto + botones). */
+const MAP_MIN_ZOOM = 14;
+const MAP_MAX_ZOOM = 19.5;
+const USE_NAV_MAP_IMPL =
+  IS_MAPBOX_NAVIGATION_AVAILABLE && typeof NAVIGATION_MAP_VIEW_IMPL === 'string';
+const StyleImport = (Mapbox as any).StyleImport;
 
 const toCoord = (p: LatLng): [number, number] => [p.longitude, p.latitude];
-
-const puckIconSize = (tilted: boolean) =>
-  [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
-    12,
-    tilted ? 0.22 : 0.18,
-    14,
-    tilted ? 0.32 : 0.26,
-    16,
-    tilted ? 0.42 : 0.34,
-    18,
-    tilted ? 0.52 : 0.42,
-    20,
-    tilted ? 0.62 : 0.5,
-  ] as any;
-
-const glowIconSize = (tilted: boolean) =>
-  [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
-    12,
-    tilted ? 0.28 : 0.22,
-    14,
-    tilted ? 0.4 : 0.32,
-    16,
-    tilted ? 0.52 : 0.42,
-    18,
-    tilted ? 0.62 : 0.5,
-    20,
-    tilted ? 0.72 : 0.58,
-  ] as any;
 
 const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function DriverNavMapbox(
   {
     initialCenter,
-    driverCoordinate,
-    driverHeading,
-    tilted,
+    driverCoordinate: _driverCoordinate,
+    driverHeading: _driverHeading,
+    tilted: _tilted,
     routeCoords,
     showRouteStartTip,
     showRouteEndTip,
@@ -129,21 +122,9 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
   ref,
 ) {
   const cameraRef = useRef<any>(null);
-  const useSdkMap =
-    sdkNavigationActive &&
-    IS_MAPBOX_NAVIGATION_AVAILABLE &&
-    !!NAVIGATION_MAP_VIEW_IMPL;
-  const animatedDriver = useAnimatedDriverMarker(useSdkMap ? null : driverCoordinate);
-  const [glow, setGlow] = useState(1);
-
-  useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => {
-      const t = ((Date.now() - start) % GLOW_PERIOD_MS) / GLOW_PERIOD_MS;
-      setGlow(0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * Math.PI * 2)));
-    }, GLOW_TICK_MS);
-    return () => clearInterval(id);
-  }, []);
+  const sdkGuidance = sdkNavigationActive && USE_NAV_MAP_IMPL;
+  const { preset: lightPreset } = useMapLightPreset();
+  const activeLightPreset = lightPreset || DEFAULT_MAP_LIGHT_PRESET;
 
   useImperativeHandle(
     ref,
@@ -224,10 +205,6 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
     };
   }, [showRouteEndTip, routeCoords]);
 
-  const puckCoord = animatedDriver
-    ? ([animatedDriver.longitude, animatedDriver.latitude] as [number, number])
-    : null;
-
   const handleCameraChanged = useCallback(
     (state: any) => {
       const zoom = Number(state?.properties?.zoom);
@@ -251,29 +228,41 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
   }
 
   const tipPx = Math.max(4, Math.min(18, tipRadius * 1.2));
-
-  const mapViewProps: Record<string, unknown> = {
-    style: StyleSheet.absoluteFillObject,
-    styleURL: STYLE_URL,
-    logoEnabled: false,
-    attributionEnabled: false,
-    compassEnabled: false,
-    scaleBarEnabled: false,
-    pitchEnabled: true,
-    rotateEnabled: true,
-    onTouchStart: handleTouchStart,
-    onCameraChanged: handleCameraChanged,
-  };
-  if (useSdkMap && NAVIGATION_MAP_VIEW_IMPL) {
-    mapViewProps.mapViewImpl = NAVIGATION_MAP_VIEW_IMPL;
-  }
-
   const ViewportComp = NavigationViewport;
 
   return (
-    <Mapbox.MapView {...mapViewProps}>
+    <Mapbox.MapView
+      style={StyleSheet.absoluteFillObject}
+      styleURL={STYLE_URL}
+      {...(USE_NAV_MAP_IMPL ? { mapViewImpl: NAVIGATION_MAP_VIEW_IMPL as string } : {})}
+      logoEnabled={false}
+      attributionEnabled={false}
+      compassEnabled={false}
+      scaleBarEnabled={false}
+      pitchEnabled
+      rotateEnabled
+      onTouchStart={handleTouchStart}
+      onCameraChanged={handleCameraChanged}
+    >
+      {StyleImport
+        ? createElement(StyleImport, {
+            id: 'basemap',
+            existing: true,
+            config: {
+              lightPreset: activeLightPreset,
+              show3dObjects: 'true',
+              show3dBuildings: 'true',
+              showPointOfInterestLabels: 'true',
+              showRoadLabels: 'true',
+              showPlaceLabels: 'true',
+            },
+          })
+        : null}
+
       <Mapbox.Camera
         ref={cameraRef}
+        minZoomLevel={MAP_MIN_ZOOM}
+        maxZoomLevel={MAP_MAX_ZOOM}
         defaultSettings={{
           centerCoordinate: toCoord(initialCenter),
           zoomLevel: 16,
@@ -284,7 +273,14 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         animationDuration={600}
       />
 
-      {useSdkMap && ViewportComp
+      <Mapbox.Images
+        images={{
+          [SDK_PUCK_IMAGE_NAME]: DRIVER_PUCK_IMAGE,
+        }}
+      />
+
+      {/* Puck 2D con scale por zoom (Android no trae flecha 3D nativa sin GLB). */}
+      {USE_NAV_MAP_IMPL && ViewportComp
         ? createElement(ViewportComp, {
             padding:
               viewportPadding || {
@@ -293,57 +289,41 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
                 left: 24,
                 right: 24,
               },
+            routeLineStyle: SDK_ROUTE_LINE_STYLE,
+            puck: {
+              bearingImage: SDK_PUCK_IMAGE_NAME,
+              scale: SDK_PUCK_SCALE,
+            },
           })
         : null}
 
-      <Mapbox.FillExtrusionLayer
-        id="driver-nav-buildings-3d"
-        sourceID="composite"
-        sourceLayerID="building"
-        filter={['==', ['get', 'extrude'], 'true']}
-        minZoomLevel={14}
-        style={{
-          fillExtrusionColor: '#1a3040',
-          fillExtrusionOpacity: 0.72,
-          fillExtrusionHeight: ['get', 'height'],
-          fillExtrusionBase: ['get', 'min_height'],
-          fillExtrusionVerticalGradient: true,
-        }}
-      />
+      {/* Standard ya trae edificios 3D; no hace falta FillExtrusionLayer propio. */}
 
-      {!useSdkMap ? (
-        <Mapbox.Images
-          images={{
-            puck2d: DRIVER_LOCATION_PUCK_IMAGE,
-            puck3d: DRIVER_PUCK_TILTED_IMAGE,
-            ring2d: NAV_GLOW_RING_IMAGE,
-            ring3d: NAV_GLOW_RING_TILTED_IMAGE,
-          }}
-        />
-      ) : null}
-
-      {!useSdkMap && routeGeoJson ? (
+      {/* Fuera de guía: mismos colores que Navegar (verde + casing cyan), slot top. */}
+      {!sdkGuidance && routeGeoJson ? (
         <Mapbox.ShapeSource id="driver-nav-route" shape={routeGeoJson}>
           <Mapbox.LineLayer
             id="driver-nav-route-under"
-            belowLayerID={ROAD_LABEL_LAYER_ID}
+            slot={LAYER_SLOT_TOP}
             style={{
               lineColor: ROUTE_LINE_BLUE,
-              lineWidth: 11,
+              lineWidth: 12,
               lineJoin: 'round',
               lineCap: 'round',
-              lineOpacity: 0.9,
+              lineOpacity: 1,
+              lineEmissiveStrength: 1,
             }}
           />
           <Mapbox.LineLayer
             id="driver-nav-route-over"
-            belowLayerID={ROAD_LABEL_LAYER_ID}
+            slot={LAYER_SLOT_TOP}
             style={{
               lineColor: ROUTE_LINE_GREEN,
-              lineWidth: 7,
+              lineWidth: 8,
               lineJoin: 'round',
               lineCap: 'round',
-              lineOpacity: 0.95,
+              lineOpacity: 1,
+              lineEmissiveStrength: 1,
             }}
           />
         </Mapbox.ShapeSource>
@@ -353,7 +333,7 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         <Mapbox.ShapeSource id="driver-nav-tip-start" shape={tipStartGeo}>
           <Mapbox.CircleLayer
             id="driver-nav-tip-start-fill"
-            belowLayerID={ROAD_LABEL_LAYER_ID}
+            slot={LAYER_SLOT_MIDDLE}
             style={{
               circleRadius: tipPx,
               circleColor: TIP_START_FILL,
@@ -369,7 +349,7 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         <Mapbox.ShapeSource id="driver-nav-tip-end" shape={tipEndGeo}>
           <Mapbox.CircleLayer
             id="driver-nav-tip-end-fill"
-            belowLayerID={ROAD_LABEL_LAYER_ID}
+            slot={LAYER_SLOT_MIDDLE}
             style={{
               circleRadius: tipPx,
               circleColor: TIP_END_FILL,
@@ -381,53 +361,12 @@ const DriverNavMapbox = forwardRef<DriverNavMapboxHandle, Props>(function Driver
         </Mapbox.ShapeSource>
       ) : null}
 
-      {!useSdkMap && puckCoord ? (
-        <Mapbox.ShapeSource
-          id="driver-nav-puck-src"
-          shape={{
-            type: 'Feature',
-            properties: {
-              heading: driverHeading,
-              glow,
-            },
-            geometry: { type: 'Point', coordinates: puckCoord },
-          }}
-        >
-          <Mapbox.SymbolLayer
-            id="driver-nav-puck-glow"
-            aboveLayerID={ROAD_LABEL_LAYER_ID}
-            style={{
-              iconImage: tilted ? 'ring3d' : 'ring2d',
-              iconSize: glowIconSize(tilted),
-              iconOpacity: ['get', 'glow'],
-              iconAllowOverlap: true,
-              iconIgnorePlacement: true,
-              iconRotate: ['get', 'heading'],
-              iconRotationAlignment: 'map',
-              iconPitchAlignment: 'map',
-            }}
-          />
-          <Mapbox.SymbolLayer
-            id="driver-nav-puck-arrow"
-            aboveLayerID="driver-nav-puck-glow"
-            style={{
-              iconImage: tilted ? 'puck3d' : 'puck2d',
-              iconSize: puckIconSize(tilted),
-              iconAllowOverlap: true,
-              iconIgnorePlacement: true,
-              iconRotate: ['get', 'heading'],
-              iconRotationAlignment: 'map',
-              iconPitchAlignment: 'map',
-            }}
-          />
-        </Mapbox.ShapeSource>
-      ) : null}
     </Mapbox.MapView>
   );
 });
 
 const styles = StyleSheet.create({
-  fallback: { backgroundColor: '#051A26' },
+  fallback: { backgroundColor: '#0B1220' },
 });
 
 export default DriverNavMapbox;

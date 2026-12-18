@@ -26,7 +26,8 @@
     "preview": "node scripts/updateAppIdentifier.js --channel=preview && eas build --profile preview",
     "production": "node scripts/updateAppIdentifier.js --channel=production && eas build --profile production",
     "build": "npm run update-version && eas build",
-    "expo:upgrade:54": "npx expo upgrade 54.0.0"
+    "expo:upgrade:54": "npx expo upgrade 54.0.0",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@babel/plugin-transform-template-literals": "^7.24.7",
@@ -148,6 +149,7 @@
     "eslint-config-expo": "~10.0.0",
     "jest": "~29.7.0",
     "jest-expo": "^54.0.0",
+    "patch-package": "^8.0.1",
     "react-test-renderer": "19.1.0",
     "typedoc": "^0.28.19",
     "typedoc-plugin-markdown": "^4.12.0",

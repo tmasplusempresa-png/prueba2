@@ -56,7 +56,7 @@ const accuracyRadiusForZoom = (baseMeters: number, zoom: number) => {
 };
 
 const MapSensor = forwardRef<MapSensorHandle, MapSensorProps>(
-  ({ children, currentPosition = null, viewMode = '2D', mapTheme = 'dark', mapBottomPadding = 0, onMapBearingChange }, ref) => {
+  ({ children, currentPosition = null, viewMode = '2D', mapTheme = 'light', mapBottomPadding = 0, onMapBearingChange }, ref) => {
   const mapRef = useRef<MapView>(null);
   const headingRef = useRef(0);
   const gpsHeadingRef = useRef(-1);

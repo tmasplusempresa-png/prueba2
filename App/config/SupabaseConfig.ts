@@ -1,6 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import { createClient, SupabaseClient, Session, User } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState, type AppStateStatus } from 'react-native';
 /* import { SupabaseConfig } from './AppConfig'; */
 // Ignora AppConfig dentro de la app, usa directamente los valores del manifest
 import Constants from 'expo-constants';
@@ -187,11 +188,32 @@ const setMemorySession = (session: Session | null) => {
   noteAccessToken(normalized);
 };
 
+/**
+ * true si el JWT real ya no sirve en servidor (o está a punto).
+ * Respeta clock skew: si el token se obtuvo hace <60s y jwt.exp luce “pasado”,
+ * no lo tratamos como muerto (reloj del emulador adelantado).
+ */
+const accessTokenNeedsRefresh = (token: string | undefined | null): boolean => {
+  if (!token || token.length < 40) return true;
+  if (tokenNeedsRefreshByAge() && token === _tokenAge.lastAccessToken) return true;
+  const exp = getJwtExp(token);
+  if (exp == null) return true;
+  const now = Math.floor(Date.now() / 1000);
+  if (exp - now > SESSION_CACHE_SKEW_SEC) return false;
+  // jwt.exp cerca/pasado
+  const freshlyObtained =
+    token === _tokenAge.lastAccessToken &&
+    _tokenAge.obtainedAtMs > 0 &&
+    Date.now() - _tokenAge.obtainedAtMs < 60_000;
+  if (freshlyObtained) return tokenNeedsRefreshByAge();
+  return true;
+};
+
 /** Sesión en memoria si el access_token aún tiene margen; no llama a getSession. */
 export const getMemorySession = (): Session | null => {
   const s = _memorySession;
   if (!s?.access_token) return null;
-  // Usar expires_at ya normalizado (puede ser "ahora+lifetime" ante clock skew).
+  if (accessTokenNeedsRefresh(s.access_token)) return null;
   if (typeof s.expires_at === 'number') {
     const now = Math.floor(Date.now() / 1000);
     if (s.expires_at - now <= SESSION_CACHE_SKEW_SEC) return null;
@@ -445,30 +467,44 @@ const tokenNeedsRefreshByAge = (): boolean => {
 export const getSupabaseAuthHeaders = async (includeContentType = false) => {
   let token = SUPABASE_ANON_KEY;
   try {
-    if (tokenNeedsRefreshByAge()) {
+    const cached = _memorySession?.access_token || null;
+    const fromGetSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const normalized = normalizeSessionExpires(session);
+      if (normalized?.access_token) {
+        setMemorySession(normalized);
+        return normalized.access_token;
+      }
+      return null;
+    };
+
+    // Si el JWT real está vencido/cerca, refrescar SIEMPRE (aunque expires_at esté “parcheado”).
+    if (cached && accessTokenNeedsRefresh(cached)) {
       const refreshed = await refreshAuthSession();
       if (refreshed?.access_token) {
         token = refreshed.access_token;
-      }
-    }
-
-    if (token === SUPABASE_ANON_KEY) {
-      const cached = getMemorySession();
-      if (cached?.access_token && cached.access_token.length > 40) {
-        token = cached.access_token;
       } else {
-        const refreshedMiss = await refreshAuthSession();
-        if (refreshedMiss?.access_token) {
-          token = refreshedMiss.access_token;
-        } else {
-          const { data: { session } } = await supabase.auth.getSession();
-          const normalized = normalizeSessionExpires(session);
-          if (normalized?.access_token) {
-            setMemorySession(normalized);
-            token = normalized.access_token;
-          } else if (_memorySession?.access_token) {
-            token = _memorySession.access_token;
-          }
+        const again = await fromGetSession();
+        if (again && !accessTokenNeedsRefresh(again)) token = again;
+        else if (!refreshed) {
+          // Sesión zombie: no seguir mandando JWT muerto a PostgREST.
+          console.warn('[auth] JWT vencido y refresh falló — limpiando sesión local');
+          await clearStoredSession('jwt-expired-refresh-failed');
+        }
+      }
+    } else if (cached && cached.length > 40) {
+      token = cached;
+    } else {
+      const refreshedMiss = await refreshAuthSession();
+      if (refreshedMiss?.access_token) {
+        token = refreshedMiss.access_token;
+      } else {
+        const fromStorage = await fromGetSession();
+        if (fromStorage && !accessTokenNeedsRefresh(fromStorage)) {
+          token = fromStorage;
+        } else if (fromStorage && accessTokenNeedsRefresh(fromStorage)) {
+          console.warn('[auth] sesión en storage con JWT vencido — limpiando');
+          await clearStoredSession('jwt-expired-storage');
         }
       }
     }
@@ -481,6 +517,41 @@ export const getSupabaseAuthHeaders = async (includeContentType = false) => {
     headers['Content-Type'] = 'application/json';
   }
   return headers;
+};
+
+/**
+ * Fetch a Supabase REST URL; si responde JWT expired, refresca y reintenta 1 vez.
+ */
+export const fetchWithAuthRetry = async (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> => {
+  const headers = await getSupabaseAuthHeaders(
+    Boolean(init?.body) || String(init?.method || 'GET').toUpperCase() !== 'GET',
+  );
+  const merged: RequestInit = {
+    ...init,
+    headers: { ...(init?.headers as any), ...headers },
+  };
+  let res = await fetch(input, merged);
+  if (res.status !== 401) return res;
+  let body = '';
+  try {
+    body = await res.clone().text();
+  } catch {
+    /* ignore */
+  }
+  if (!/JWT expired|PGRST303/i.test(body)) return res;
+  console.warn('[auth] 401 JWT expired en fetch — refresh + reintento');
+  const refreshed = await refreshAuthSession();
+  if (!refreshed?.access_token) {
+    await clearStoredSession('jwt-expired-fetch-retry');
+    return res;
+  }
+  const retryHeaders = await getSupabaseAuthHeaders(
+    Boolean(init?.body) || String(init?.method || 'GET').toUpperCase() !== 'GET',
+  );
+  return fetch(input, { ...init, headers: { ...(init?.headers as any), ...retryHeaders } });
 };
 
 /** true si el Bearer es un JWT de usuario (no la anon key). */
@@ -894,8 +965,29 @@ export const setupAuthListeners = (): { unsubscribe: () => void } => {
     }
   });
 
+  // Al volver de background: si el JWT real ya venció, refrescar antes de que
+  // las pantallas peguen a PostgREST con un token zombie.
+  let appState: AppStateStatus = AppState.currentState;
+  const onAppState = (next: AppStateStatus) => {
+    const becameActive =
+      appState.match(/inactive|background/) && next === 'active';
+    appState = next;
+    if (!becameActive) return;
+    const token = _memorySession?.access_token;
+    if (!token || !accessTokenNeedsRefresh(token)) return;
+    void refreshAuthSession().then(async (session) => {
+      if (session?.access_token) return;
+      console.warn('[auth] foreground refresh falló con JWT vencido — limpiando sesión');
+      await clearStoredSession('jwt-expired-foreground');
+    });
+  };
+  const appSub = AppState.addEventListener('change', onAppState);
+
   return {
-    unsubscribe: () => subscription.unsubscribe()
+    unsubscribe: () => {
+      subscription.unsubscribe();
+      appSub.remove();
+    },
   };
 };
 

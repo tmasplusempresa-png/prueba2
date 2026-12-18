@@ -15,6 +15,7 @@ const fallbackStyleURL = {
   SatelliteStreet: 'mapbox://styles/mapbox/satellite-streets-v12',
   TrafficDay: 'mapbox://styles/mapbox/navigation-day-v1',
   TrafficNight: 'mapbox://styles/mapbox/navigation-night-v1',
+  Standard: 'mapbox://styles/mapbox/standard',
 } as const;
 
 let Mapbox: any;
@@ -47,6 +48,7 @@ try {
     CircleLayer: Empty,
     RasterLayer: Empty,
     Images: Empty,
+    StyleImport: Empty,
   };
 }
 
@@ -62,6 +64,8 @@ export const MapboxStyles = {
   SATELLITE_STREETS: styleURL.SatelliteStreet,
   TRAFFIC_DAY: styleURL.TrafficDay,
   TRAFFIC_NIGHT: styleURL.TrafficNight,
+  /** Mapbox Standard (edificios 3D + lightPreset dawn/day/dusk/night). */
+  STANDARD: styleURL.Standard ?? 'mapbox://styles/mapbox/standard',
 } as const;
 
 export const MAPBOX_STYLES = MapboxStyles;

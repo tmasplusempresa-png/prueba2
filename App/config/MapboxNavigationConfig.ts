@@ -30,6 +30,7 @@ type NavigationApi = {
     route: NavRouteHandle,
     opts?: { simulate?: boolean },
   ) => Promise<void> | void;
+  startFreeDrive?: (opts?: { foregroundService?: boolean }) => Promise<void> | void;
   stopNavigation: () => void;
   setVoiceMuted: (muted: boolean) => void;
   setCameraState: (state: 'following' | 'overview' | 'idle') => void;
@@ -47,6 +48,18 @@ let navigationNativeAvailable = false;
 let navigationMapViewImpl: string | undefined;
 let NavigationViewportComp: ComponentType<{
   padding?: { top?: number; bottom?: number; left?: number; right?: number };
+  routeLineStyle?: {
+    color?: string;
+    casingColor?: string;
+    alternativeColor?: string;
+    traveledColor?: string;
+  };
+  puck?: {
+    visible?: boolean;
+    bearingImage?: string;
+    scale?: number | unknown[];
+    model?: { uri: string | number; scale?: number | number[] };
+  };
 }> | null = null;
 
 try {
@@ -90,6 +103,32 @@ export const safeStopNavigation = () => {
 export const safeSetVoiceMuted = (muted: boolean) => {
   try {
     Navigation?.setVoiceMuted?.(muted);
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Deja la cámara al MapView de la app (puck/zoom propios). */
+export const safeSetCameraIdle = () => {
+  try {
+    Navigation?.setCameraState?.('idle');
+  } catch {
+    /* ignore */
+  }
+};
+
+export const safeSetCameraFollowing = () => {
+  try {
+    Navigation?.setCameraState?.('following');
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Muestra el puck SDK sin guía (modo mapa libre). */
+export const safeStartFreeDrive = async () => {
+  try {
+    await Navigation?.startFreeDrive?.();
   } catch {
     /* ignore */
   }
