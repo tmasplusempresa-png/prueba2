@@ -22,10 +22,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 import { RootState } from '@/common/store';
-import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabaseAuthHeaders } from '@/config/SupabaseConfig';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabaseAuthHeaders, supabase } from '@/config/SupabaseConfig';
 import BookingRealtimeService from '@/common/services/BookingRealtimeService';
 import { useCustomerNavBottomPad } from '@/components/CustomerBottomNav';
 import { useMyCompanies } from '@/hooks/useMyCompanies';
+import {
+  cancelCorporateRequest,
+  CorporateTripRequest,
+  encodeCostCenterHeader,
+  CORPORATE_COMPANY_HEADER,
+  CORPORATE_COST_CENTER_HEADER,
+  fetchMyCorporateRequests,
+  markCorporateRequestLaunched,
+} from '@/common/services/companiesService';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 const H_PAD = 20;
@@ -125,6 +134,8 @@ const ActionBtn = ({
   sub,
   onPress,
   wide = false,
+  badge,
+  highlight = false,
 }: {
   image?: ImageSourcePropType;
   logoUri?: string | null;
@@ -133,12 +144,15 @@ const ActionBtn = ({
   sub: string;
   onPress: () => void;
   wide?: boolean;
+  badge?: number;
+  highlight?: boolean;
 }) => {
   const anim = useRef(new Animated.Value(0)).current;
   const onIn = () => Animated.spring(anim, { toValue: 1, useNativeDriver: true, speed: 50, bounciness: 0 }).start();
   const onOut = () => Animated.spring(anim, { toValue: 0, useNativeDriver: true, speed: 20, bounciness: 10 }).start();
   const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] });
   const lift = anim.interpolate({ inputRange: [0, 1], outputRange: [0, -2] });
+  const showBadge = typeof badge === 'number' && badge > 0;
   const cta = (
     <View style={s.serviceCta}>
       <Ionicons name="chevron-forward" size={16} color="#051A26" />
@@ -150,6 +164,15 @@ const ActionBtn = ({
       <Text style={s.serviceSub} numberOfLines={1}>{sub}</Text>
     </>
   );
+  const logoInner = (
+    <View style={[s.serviceLogoWrap, highlight && showBadge && s.serviceLogoAlert]}>
+      {logoUri ? (
+        <Image source={{ uri: logoUri }} style={s.serviceLogo} resizeMode="cover" />
+      ) : (
+        <Ionicons name={icon} size={24} color="#00E5FF" />
+      )}
+    </View>
+  );
   return (
     <TouchableOpacity
       style={[s.serviceCardWrap, wide && s.serviceCardWrapWide]}
@@ -158,15 +181,23 @@ const ActionBtn = ({
       onPressOut={onOut}
       activeOpacity={1}
     >
-      <Animated.View style={[s.serviceCard, { transform: [{ scale }, { translateY: lift }] }]}>
+      <Animated.View
+        style={[
+          s.serviceCard,
+          highlight && showBadge && s.serviceCardAlert,
+          { transform: [{ scale }, { translateY: lift }] },
+        ]}
+      >
         {wide ? (
           <>
-            <View style={[s.serviceLogoWrap, s.serviceMediaWide]}>
-              {logoUri ? (
-                <Image source={{ uri: logoUri }} style={s.serviceLogo} resizeMode="cover" />
-              ) : (
-                <Ionicons name={icon} size={24} color="#00E5FF" />
-              )}
+            {/* Contenedor sin overflow: el badge queda encima de la forma, no recortado */}
+            <View style={[s.serviceLogoOuter, s.serviceMediaWide]}>
+              {logoInner}
+              {showBadge ? (
+                <View style={s.actionBadge} pointerEvents="none">
+                  <Text style={s.actionBadgeTxt}>{badge > 99 ? '99+' : badge}</Text>
+                </View>
+              ) : null}
             </View>
             <View style={s.serviceTextWrap}>{texts}</View>
           </>
@@ -227,6 +258,12 @@ const CustomerHomeScreen = () => {
   const navigateLockRef = useRef(false);
   const navBottomPad = useCustomerNavBottomPad();
   const { companies } = useMyCompanies();
+  const isApproverAnywhere = companies.some((c) => c.isApprover);
+  const [approvedRequests, setApprovedRequests] = useState<CorporateTripRequest[]>([]);
+  const [myPendingRequests, setMyPendingRequests] = useState<CorporateTripRequest[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [reqBusyId, setReqBusyId] = useState<string | null>(null);
+  const [pendingAccordionOpen, setPendingAccordionOpen] = useState(true);
 
   const greeting = useCallback(() => {
     const h = new Date().getHours();
@@ -457,6 +494,154 @@ const CustomerHomeScreen = () => {
     };
   }, [isFocused, nav]);
 
+  // Solicitudes propias (pendientes / aprobadas) + contador para aprobadores.
+  // Se refresca al enfocar, por realtime y con polling corto para que "Empezar"
+  // aparezca apenas el aprobador autorice, sin salir de Inicio.
+  const reloadCorporateRequests = useCallback(async () => {
+    if (companies.length === 0) {
+      setApprovedRequests([]);
+      setMyPendingRequests([]);
+      setPendingCount(0);
+      return;
+    }
+    try {
+      const [approved, minePending] = await Promise.all([
+        fetchMyCorporateRequests('aprobada'),
+        fetchMyCorporateRequests('pendiente_aprobacion'),
+      ]);
+      setApprovedRequests(approved);
+      setMyPendingRequests(minePending);
+      if (isApproverAnywhere) {
+        const { fetchCorporateRequestsToApprove } = await import('@/common/services/companiesService');
+        const pending = await fetchCorporateRequestsToApprove();
+        setPendingCount(pending.length);
+      } else {
+        setPendingCount(0);
+      }
+    } catch {
+      // Mantener último estado visible si falla un poll.
+    }
+  }, [companies.length, isApproverAnywhere]);
+
+  useEffect(() => {
+    if (!isFocused || companies.length === 0) {
+      setApprovedRequests([]);
+      setMyPendingRequests([]);
+      setPendingCount(0);
+      return;
+    }
+
+    let cancelled = false;
+    const run = () => {
+      if (!cancelled) void reloadCorporateRequests();
+    };
+    run();
+
+    const poll = setInterval(run, 3500);
+
+    const channel = supabase
+      .channel(`empresa-solicitud-home-${Date.now()}`)
+      .on(
+        'postgres_changes' as any,
+        { event: '*', schema: 'public', table: 'empresa_solicitud_viaje' },
+        () => run(),
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      clearInterval(poll);
+      void supabase.removeChannel(channel);
+    };
+  }, [isFocused, companies.length, reloadCorporateRequests]);
+
+  const launchApprovedRequest = useCallback(async (req: CorporateTripRequest) => {
+    setReqBusyId(req.id);
+    try {
+      const headers = await getSupabaseAuthHeaders(true);
+      const payload = req.payload || {};
+      const customerId = String(user?.id || profile?.id || '').trim() || undefined;
+      const customerName =
+        [user?.first_name || profile?.first_name, user?.last_name || profile?.last_name]
+          .filter(Boolean)
+          .join(' ')
+          .trim() || (payload.customer_name ? String(payload.customer_name) : null);
+      const body = {
+        booking_type: req.bookingType === 'scheduled' ? 'scheduled' : 'immediate',
+        status: 'PENDING',
+        reference: `EMP${Date.now().toString(36).toUpperCase()}`,
+        booking_date: req.requestedAt || new Date().toISOString(),
+        ...(customerId ? { customer: customerId, customer_id: customerId } : {}),
+        customer_name: customerName,
+        customer_email: user?.email || profile?.email || null,
+        customer_contact: user?.mobile || profile?.mobile || null,
+        pickup_address: req.pickupAddress,
+        pickup_lat: req.pickupLat,
+        pickup_lng: req.pickupLng,
+        drop_address: req.dropAddress,
+        drop_lat: req.dropLat,
+        drop_lng: req.dropLng,
+        distance: req.distanceKm ?? 0,
+        duration: req.durationSec ?? 0,
+        car_type: String(payload.car_type || 'ConfortPlus'),
+        ...(req.categoryId ? { car_type_id: req.categoryId } : {}),
+        estimate: req.estimate ?? 0,
+        price: req.estimate ?? 0,
+        trip_cost: req.costEstimate ?? 0,
+        driver_share: req.costEstimate ?? 0,
+        payment_mode: 'empresarial',
+        prepaid: false,
+        observations: req.observations,
+        waypoints: [{ trip_type: String(payload.trip_type || 'Ida') }],
+      };
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, {
+        method: 'POST',
+        headers: {
+          ...headers,
+          Prefer: 'return=representation',
+          [CORPORATE_COMPANY_HEADER]: req.companyId,
+          ...(req.costCenter
+            ? { [CORPORATE_COST_CENTER_HEADER]: encodeCostCenterHeader(req.costCenter) }
+            : {}),
+        },
+        body: JSON.stringify(body),
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      const createdList = await resp.json();
+      const created = Array.isArray(createdList) ? createdList[0] : createdList;
+      const bookingId = created?.id;
+      if (!bookingId) throw new Error('La reserva se creó sin id');
+
+      // Marcar lanzada no debe bloquear la navegación a Mi viaje activo.
+      try {
+        await markCorporateRequestLaunched(req.id, bookingId);
+      } catch (markErr) {
+        console.warn('[CustomerHome] markCorporateRequestLaunched', markErr);
+      }
+      setApprovedRequests((prev) => prev.filter((r) => r.id !== req.id));
+      InteractionManager.runAfterInteractions(() => {
+        nav.navigate('CustomerActiveTrip', { bookingId, booking: created });
+      });
+    } catch (e) {
+      console.warn('[CustomerHome] launchApprovedRequest', e);
+    } finally {
+      setReqBusyId(null);
+    }
+  }, [nav, user, profile]);
+
+  const cancelApprovedRequest = useCallback(async (req: CorporateTripRequest) => {
+    setReqBusyId(req.id);
+    try {
+      await cancelCorporateRequest(req.id);
+      setApprovedRequests((prev) => prev.filter((r) => r.id !== req.id));
+      setMyPendingRequests((prev) => prev.filter((r) => r.id !== req.id));
+    } catch (e) {
+      console.warn('[CustomerHome] cancelApprovedRequest', e);
+    } finally {
+      setReqBusyId(null);
+    }
+  }, []);
+
   const openCreateReservation = useCallback((corporate: boolean, carType?: string, destination?: QuickPlace) => {
     if (navigateLockRef.current) return;
     navigateLockRef.current = true;
@@ -601,7 +786,178 @@ const CustomerHomeScreen = () => {
                 onPress={navigateToCorporateReservation}
               />
             )}
+            {isApproverAnywhere && (
+              <ActionBtn
+                wide
+                highlight
+                badge={pendingCount}
+                icon="people-outline"
+                label="Aprobar servicios"
+                sub={
+                  pendingCount > 0
+                    ? `${pendingCount} solicitud${pendingCount === 1 ? '' : 'es'} esperando tu visto bueno`
+                    : 'Sin pendientes por ahora'
+                }
+                onPress={() => nav.navigate('CompanyApprovals')}
+              />
+            )}
           </View>
+          {(myPendingRequests.length > 0 || approvedRequests.length > 0) && (
+            <View style={{ marginTop: 4, marginBottom: 18, gap: 10 }}>
+              {myPendingRequests.length > 0 && (
+                <View style={s.pendingAccordion}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    style={s.pendingAccordionHeader}
+                    onPress={() => setPendingAccordionOpen((v) => !v)}
+                  >
+                    <View style={s.pendingAccordionIconWrap}>
+                      <View style={s.serviceLogoWrap}>
+                        <Ionicons name="person-outline" size={22} color="#00E5FF" />
+                      </View>
+                      <View style={s.pendingAccordionBadge} pointerEvents="none">
+                        <Text style={s.pendingAccordionBadgeTxt}>
+                          {myPendingRequests.length > 99 ? '99+' : myPendingRequests.length}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.pendingAccordionTitle}>Pendientes de aprobación</Text>
+                      <Text style={s.pendingAccordionSub} numberOfLines={1}>
+                        {myPendingRequests.length} solicitud
+                        {myPendingRequests.length === 1 ? '' : 'es'} esperando visto bueno
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name={pendingAccordionOpen ? 'chevron-up' : 'chevron-down'}
+                      size={18}
+                      color="rgba(232,247,255,0.7)"
+                    />
+                  </TouchableOpacity>
+
+                  {pendingAccordionOpen && (
+                    <View style={s.pendingAccordionBody}>
+                      {myPendingRequests.map((req, idx) => {
+                        const companyName =
+                          req.companyName ||
+                          companies.find((c) => c.id === req.companyId)?.name ||
+                          'Empresa';
+                        const isScheduled = req.bookingType === 'scheduled';
+                        const when =
+                          isScheduled && req.requestedAt
+                            ? new Date(req.requestedAt).toLocaleString('es-CO', {
+                                day: '2-digit',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })
+                            : 'Inmediato';
+                        return (
+                          <View
+                            key={req.id}
+                            style={[
+                              s.pendingItem,
+                              idx < myPendingRequests.length - 1 && s.pendingItemDivider,
+                            ]}
+                          >
+                            <View style={s.pendingItemTop}>
+                              <Text style={s.pendingItemCompany} numberOfLines={1}>
+                                {companyName}
+                              </Text>
+                              <View style={s.pendingTypePill}>
+                                <Text style={s.pendingTypeTxt}>
+                                  {isScheduled ? 'Programado' : 'Inmediato'}
+                                </Text>
+                              </View>
+                            </View>
+                            <Text style={s.pendingItemRoute} numberOfLines={1}>
+                              {req.pickupAddress} → {req.dropAddress}
+                            </Text>
+                            <Text style={s.pendingItemMeta} numberOfLines={1}>
+                              {when}
+                              {req.distanceKm != null ? ` · ${req.distanceKm.toFixed(1)} km` : ''}
+                              {req.approverName ? ` · ${req.approverName}` : ''}
+                            </Text>
+                            <TouchableOpacity
+                              style={s.pendingCancelBtn}
+                              disabled={reqBusyId === req.id}
+                              onPress={() => cancelApprovedRequest(req)}
+                              hitSlop={6}
+                            >
+                              <Text style={s.pendingCancelTxt}>
+                                {reqBusyId === req.id ? '...' : 'Cancelar'}
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  )}
+                </View>
+              )}
+              {approvedRequests.map((req) => {
+                const companyName =
+                  req.companyName || companies.find((c) => c.id === req.companyId)?.name || 'tu empresa';
+                return (
+                  <View
+                    key={req.id}
+                    style={{
+                      backgroundColor: GLASS_BG,
+                      borderColor: 'rgba(0,229,255,0.35)',
+                      borderWidth: 1,
+                      borderRadius: 16,
+                      padding: 14,
+                      gap: 8,
+                    }}
+                  >
+                    <Text style={{ color: '#00E5FF', fontSize: 12, fontWeight: '700' }}>
+                      Servicio aprobado · {companyName}
+                    </Text>
+                    <Text style={{ color: '#F4FBFF', fontSize: 14, fontWeight: '600' }} numberOfLines={2}>
+                      {req.pickupAddress} → {req.dropAddress}
+                    </Text>
+                    <Text style={{ color: 'rgba(232,247,255,0.6)', fontSize: 12 }}>
+                      ¿Deseas empezar a buscar conductor o cancelar?
+                    </Text>
+                    <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+                      <TouchableOpacity
+                        style={{
+                          flex: 1,
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: 'rgba(255,255,255,0.2)',
+                          paddingVertical: 11,
+                          alignItems: 'center',
+                          backgroundColor: 'rgba(255,255,255,0.04)',
+                        }}
+                        disabled={reqBusyId === req.id}
+                        onPress={() => cancelApprovedRequest(req)}
+                      >
+                        <Text style={{ color: 'rgba(232,247,255,0.85)', fontWeight: '700' }}>
+                          {reqBusyId === req.id ? '...' : 'Cancelar'}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={{
+                          flex: 1,
+                          borderRadius: 12,
+                          backgroundColor: '#00E5FF',
+                          paddingVertical: 11,
+                          alignItems: 'center',
+                        }}
+                        disabled={reqBusyId === req.id}
+                        onPress={() => launchApprovedRequest(req)}
+                      >
+                        <Text style={{ color: '#051A26', fontWeight: '800' }}>
+                          {reqBusyId === req.id ? '...' : 'Empezar'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
         </Animatable.View>
         <Animatable.View animation="fadeInUp" duration={500} delay={250} useNativeDriver>
           <View style={[s.sectionHeader, s.sectionHeaderSpread]}>
@@ -768,6 +1124,7 @@ const s = StyleSheet.create({
   serviceCardWrap: {
     width: (SW - H_PAD * 2 - 12) / 2,
     marginBottom: 12,
+    overflow: 'visible',
   },
   serviceCardWrapWide: {
     width: '100%',
@@ -781,6 +1138,159 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: GLASS_BORDER,
     backgroundColor: GLASS_BG,
+    overflow: 'visible',
+  },
+  serviceCardAlert: {
+    borderColor: 'rgba(0,229,255,0.45)',
+    backgroundColor: 'rgba(0,229,255,0.10)',
+    paddingTop: 14,
+  },
+  serviceLogoAlert: {
+    borderColor: 'rgba(0,229,255,0.4)',
+    backgroundColor: 'rgba(0,229,255,0.14)',
+  },
+  serviceLogoOuter: {
+    width: 48,
+    height: 48,
+    position: 'relative',
+    overflow: 'visible',
+  },
+  actionBadge: {
+    position: 'absolute',
+    top: -7,
+    right: -7,
+    zIndex: 4,
+    elevation: 6,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: '#00E5FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#0A2230',
+  },
+  actionBadgeTxt: {
+    color: '#051A26',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  pendingAccordion: {
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(0,229,255,0.28)',
+    backgroundColor: GLASS_BG,
+    overflow: 'visible',
+  },
+  pendingAccordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingTop: 16,
+    paddingBottom: 14,
+    paddingHorizontal: 14,
+  },
+  pendingAccordionIconWrap: {
+    width: 48,
+    height: 48,
+    position: 'relative',
+    overflow: 'visible',
+  },
+  pendingAccordionBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    zIndex: 4,
+    elevation: 6,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: '#00E5FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#0A2230',
+  },
+  pendingAccordionBadgeTxt: {
+    color: '#051A26',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  pendingAccordionTitle: {
+    color: '#F4FBFF',
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  pendingAccordionSub: {
+    marginTop: 2,
+    color: 'rgba(232,247,255,0.58)',
+    fontSize: 12,
+  },
+  pendingAccordionBody: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 12,
+    paddingBottom: 8,
+  },
+  pendingItem: {
+    paddingVertical: 12,
+    gap: 4,
+  },
+  pendingItemDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  pendingItemTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  pendingItemCompany: {
+    flex: 1,
+    color: '#E8F7FF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  pendingTypePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,229,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(0,229,255,0.25)',
+  },
+  pendingTypeTxt: {
+    color: '#00E5FF',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  pendingItemRoute: {
+    color: 'rgba(244,251,255,0.82)',
+    fontSize: 12.5,
+    lineHeight: 17,
+  },
+  pendingItemMeta: {
+    color: 'rgba(232,247,255,0.5)',
+    fontSize: 11.5,
+  },
+  pendingCancelBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  pendingCancelTxt: {
+    color: 'rgba(232,247,255,0.78)',
+    fontSize: 12,
+    fontWeight: '700',
   },
   serviceImg: {
     width: '100%',

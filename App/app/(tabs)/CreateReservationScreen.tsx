@@ -32,6 +32,7 @@ import {
   CORPORATE_COMPANY_HEADER,
   CORPORATE_COST_CENTER_HEADER,
   COST_CENTER_MAX_LENGTH,
+  createCorporateApprovalGate,
   encodeCostCenterHeader,
 } from '@/common/services/companiesService';
 import { requestTripForClient } from '@/common/services/recommendationsService';
@@ -1707,6 +1708,44 @@ const CreateReservationScreen = () => {
       // No enviar: customer_status, customer_token, *_location JSON.
       const tripLabel = tripType === 'Ida y Vuelta' ? 'Ida y Vuelta' : 'Ida';
       const categoryId = vehicleRates?.[carType]?.id;
+      const obs = encodeTripTypeObservation(tripLabel, observations);
+
+      // Empresa con aprobadores: usuario normal → solicitud en standby (no busca conductores aún).
+      if (isCorporate && companyId) {
+        const gate = await createCorporateApprovalGate({
+          companyId,
+          pickupAddress: origin?.title || 'Origen',
+          pickupLat: Number(origin?.latitude),
+          pickupLng: Number(origin?.longitude),
+          dropAddress: destination?.title || 'Destino',
+          dropLat: Number(destination?.latitude),
+          dropLng: Number(destination?.longitude),
+          categoryId: Number.isFinite(categoryId) && categoryId > 0 ? categoryId : null,
+          bookingType: serviceType === 'reservation' ? 'scheduled' : 'immediate',
+          requestedAt: bookingDateToUse.toISOString(),
+          distanceKm: parseFloat(distance.toFixed(2)),
+          durationSec: Math.round(duration),
+          estimate: clientPrice || 0,
+          costEstimate: driverPrice || 0,
+          costCenter: costCenter.trim() || undefined,
+          observations: obs,
+          payload: {
+            car_type: carType,
+            trip_type: tripLabel,
+            customer_name: customerName || null,
+          },
+        });
+        if (gate.requiresApproval) {
+          showAlert(
+            'success',
+            'Solicitud pendiente de aprobación',
+            `Tu solicitud quedará pendiente de aprobación de la empresa ${selectedCompany?.name || ''}. Cuando se apruebe, podrás empezar a buscar el servicio desde Inicio.`,
+            [{ text: 'Entendido', onPress: () => { setAlertVisible(false); nav.navigate('HomeScreen'); } }],
+          );
+          return;
+        }
+      }
+
       const body = {
         booking_type: serviceType === 'reservation' ? 'scheduled' : 'immediate',
         status: 'PENDING',
@@ -1736,7 +1775,7 @@ const CreateReservationScreen = () => {
           ? 'empresarial'
           : paymentMode === 'nequi' || paymentMode === 'daviplata' ? paymentMode : 'cash',
         prepaid: false,
-        observations: encodeTripTypeObservation(tripLabel, observations),
+        observations: obs,
         waypoints: [{ trip_type: tripLabel }],
       };
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, {
