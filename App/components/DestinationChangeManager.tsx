@@ -169,7 +169,7 @@ const DestinationChangeManager = ({ booking, user }: Props) => {
         let rows: CambioDestino[] | null = null;
         const withTime = await supabase
           .from('reserva_cambio_destino' as any)
-          .select(`${COLS},creado_en`)
+          .select(`${COLS},creado_en,respondido_en`)
           .eq('id_reserva', bookingId)
           .not('id_empresa', 'is', null)
           .order('creado_en', { ascending: false })
@@ -191,7 +191,11 @@ const DestinationChangeManager = ({ booking, user }: Props) => {
         if (cancelled || !last) return;
         const recent =
           last.estado === 'PENDIENTE' ||
-          (last.creado_en && Date.now() - new Date(last.creado_en).getTime() <= RECENT_RESPONSE_MS);
+          (() => {
+            // Respondida hace poco: se mide desde respondido_en (creado_en solo si falta, p. ej. cambio directo).
+            const t = last.respondido_en ?? last.creado_en;
+            return !!t && Date.now() - new Date(t).getTime() <= RECENT_RESPONSE_MS;
+          })();
         if (recent) handleRow(last as CambioDestino);
       })();
     }
