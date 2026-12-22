@@ -25,6 +25,7 @@ export interface NotificationData {
     | 'trusted_contact_request'
     | 'destination_change_request'
     | 'destination_change_response'
+    | 'destination_change_company_request' // aprobador de empresa: cambio de destino de un viaje empresarial (migración 029)
     | 'destination_changed_contact'
     | 'service_ended'
     | 'service_ended_contact'
@@ -118,6 +119,12 @@ export const handleNotificationResponse = async (
         if (data.bookingId) {
           navigateToRootScreen(navigation, 'CustomerActiveTrip', { bookingId: data.bookingId });
         }
+        break;
+
+      case 'destination_change_company_request':
+        // Aún no hay pantalla para aprobar cambios de destino en la app (se aprueba desde la web):
+        // se lleva al aprobador a la pantalla de aprobaciones de empresa.
+        navigateToRootScreen(navigation, 'CompanyApprovals');
         break;
 
       case 'chat-message':

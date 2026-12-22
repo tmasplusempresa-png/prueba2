@@ -49,6 +49,8 @@ export const buscarClientePorTelefono = (telefono: string) =>
 export const listarContactosConfianza = () =>
   rpc<{ enviados: ConfianzaEnviado[]; recibidos: ConfianzaRecibido[] }>('listar_contactos_confianza');
 
+export const eliminarContactoConfianza = (id: string) => rpc('eliminar_contacto_confianza', { p_id: id });
+
 /** Teléfonos de los contactos ACEPTADOS. Ante un error devuelve [] para no bloquear el compartir. */
 export async function telefonosContactosAceptados(): Promise<string[]> {
   try {
@@ -59,8 +61,6 @@ export async function telefonosContactosAceptados(): Promise<string[]> {
     return [];
   }
 }
-
-export const eliminarContactoConfianza = (id: string) => rpc('eliminar_contacto_confianza', { p_id: id });
 
 export async function solicitarContactoConfianza(idContacto: string) {
   const r = await rpc<{ id: string; estado: string; nuevo: boolean; nombre_cliente?: string }>(
@@ -102,24 +102,51 @@ export type CambioDestino = {
   destino_lat: number;
   destino_lng: number;
   estado: 'PENDIENTE' | 'ACEPTADO' | 'RECHAZADO' | 'CANCELADO';
+  /** Migración 029: viaje empresarial -> el cambio lo decide la empresa, no el pasajero. */
+  id_empresa?: string | null;
+  /** CONDUCTOR: lo propuso el conductor. EMPRESA: lo cambió directamente la empresa/admin. */
+  origen?: 'CONDUCTOR' | 'EMPRESA';
+  aprobado_por?: string | null;
 };
 
 export async function solicitarCambioDestino(
   reservaId: string,
   place: { address: string; lat: number; lng: number },
 ) {
-  const r = await rpc<{ id: string; id_cliente: string; nombre_conductor: string }>('solicitar_cambio_destino', {
+  const r = await rpc<{
+    id: string;
+    id_cliente: string;
+    nombre_conductor: string;
+    id_empresa?: string | null;
+    aprobadores?: string[];
+  }>('solicitar_cambio_destino', {
     p_reserva: reservaId,
     p_direccion: place.address,
     p_lat: place.lat,
     p_lng: place.lng,
   });
-  await pushToPersonas(
-    [r.id_cliente],
-    'Cambio de destino',
-    `Tu conductor propone terminar el viaje en: ${place.address}. Ábrelo para aceptar o rechazar.`,
-    { type: 'destination_change_request', id: r.id, bookingId: reservaId },
-  );
+  if (r.id_empresa) {
+    // Viaje empresarial: lo aprueba la empresa (web) o un aprobador; el pasajero solo es informado.
+    await pushToPersonas(
+      r.aprobadores || [],
+      'Cambio de destino por aprobar',
+      `${r.nombre_conductor || 'El conductor'} propone terminar el viaje en: ${place.address}.`,
+      { type: 'destination_change_company_request', id: r.id, bookingId: reservaId },
+    );
+    await pushToPersonas(
+      [r.id_cliente],
+      'Cambio de destino solicitado',
+      `Tu conductor propone terminar en: ${place.address}. Tu empresa debe aprobarlo; te avisaremos.`,
+      { type: 'destination_change_request', id: r.id, bookingId: reservaId },
+    );
+  } else {
+    await pushToPersonas(
+      [r.id_cliente],
+      'Cambio de destino',
+      `Tu conductor propone terminar el viaje en: ${place.address}. Ábrelo para aceptar o rechazar.`,
+      { type: 'destination_change_request', id: r.id, bookingId: reservaId },
+    );
+  }
   return r;
 }
 

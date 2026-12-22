@@ -23,6 +23,8 @@ type Props = {
   buttons?: AlertButton[];
   onDismiss?: () => void;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
+  /** false: tocar fuera del cuadro no lo cierra (decisiones que exigen elegir un botón). Por defecto true. */
+  dismissable?: boolean;
 };
 
 const TYPE_CONFIG: Record<AlertType, { icon: string; color: string; glow: string }> = {
@@ -34,7 +36,7 @@ const TYPE_CONFIG: Record<AlertType, { icon: string; color: string; glow: string
 };
 
 const CustomAlert: React.FC<Props> = ({
-  visible, type = 'info', title, message, buttons, onDismiss, icon,
+  visible, type = 'info', title, message, buttons, onDismiss, icon, dismissable = true,
 }) => {
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -78,7 +80,11 @@ const CustomAlert: React.FC<Props> = ({
   return (
     <Modal transparent visible={visible} animationType="none" statusBarTranslucent>
       <Animated.View style={[st.overlay, { opacity: opacityAnim }]}>
-        <TouchableOpacity style={st.overlayTouch} activeOpacity={1} onPress={handleClose} />
+        <TouchableOpacity
+          style={st.overlayTouch}
+          activeOpacity={1}
+          onPress={dismissable ? handleClose : undefined}
+        />
         <Animated.View
           style={[
             st.card,
@@ -266,5 +272,3 @@ const st = StyleSheet.create({
     color: '#E91E63',
   },
 });
-
-
